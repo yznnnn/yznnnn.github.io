@@ -57,6 +57,7 @@ git submodule update --init --recursive
 npm run server              # 本地预览 http://localhost:1313
 npm run build               # 生产构建，输出 public/
 npm run new -- posts/xx.md  # 新建文章
+npm run deploy              # 本地构建验证 + git push（双推 Gitea 与 GitHub，触发 CI 发布）
 ```
 
 不经过 npm 的等价原始命令（hugo server -D / hugo --gc --minify / hugo new）需先设置

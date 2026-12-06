@@ -7,6 +7,7 @@
     "new": "node scripts/run.mjs hugo new",
     "build": "node scripts/run.mjs hugo --gc --minify --logLevel info",
     "server": "node scripts/run.mjs hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 -O",
-    "server:production": "npm run server -- --environment production"
+    "server:production": "npm run server -- --environment production",
+    "deploy": "node scripts/run.mjs hugo --gc --minify --noBuildLock --logLevel warn && git push origin main"
   }
 }
