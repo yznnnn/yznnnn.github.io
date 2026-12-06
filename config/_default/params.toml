@@ -141,7 +141,7 @@ end_flag = ""
 name = ""
 email = ""
 link = ""
-avatar = ""
+avatar = "/images/avatar.jpg"
 
 # Link configuration.
 [link]
