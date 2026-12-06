@@ -51,7 +51,7 @@ Remove-Item .environment\dart-sass
 git submodule update --init --recursive
 ```
 
-日常命令已封装为 npm scripts（通过 [scripts/run.js](scripts/run.js) 自动使用 `.environment` 锁定的工具链，无需手动设置 PATH）：
+日常命令已封装为 npm scripts（通过 [scripts/run.mjs](scripts/run.mjs) 自动使用 `.environment` 锁定的工具链，无需手动设置 PATH）：
 
 ```powershell
 npm run server              # 本地预览 http://localhost:1313

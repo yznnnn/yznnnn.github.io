@@ -4,9 +4,9 @@
   "private": true,
   "description": "Personal blog based on Hugo + FixIt theme (git submodule, versions locked).",
   "scripts": {
-    "new": "node scripts/run.js hugo new",
-    "build": "node scripts/run.js hugo --gc --minify --logLevel info",
-    "server": "node scripts/run.js hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 -O",
+    "new": "node scripts/run.mjs hugo new",
+    "build": "node scripts/run.mjs hugo --gc --minify --logLevel info",
+    "server": "node scripts/run.mjs hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 -O",
     "server:production": "npm run server -- --environment production"
   }
 }
