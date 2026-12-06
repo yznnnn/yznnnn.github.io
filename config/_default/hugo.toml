@@ -5,6 +5,10 @@
 
 # Website title.
 title = "yznnnn 的博客"
+# 将渲染输出中以 / 开头的 URL 改写为带 baseURL 前缀的绝对地址。
+# 必须开启：GitHub Pages 项目页部署在 /Blog/ 子路径下，
+# 主题/文章中的 /images/... 等绝对路径需要自动补全前缀。
+canonifyURLs = true
 # Hostname (and path) to the root.
 baseURL = "http://localhost:1313"
 # Theme list.
