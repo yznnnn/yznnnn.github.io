@@ -13,7 +13,7 @@ categories:
 
 <!--more-->
 
-## 1 基础 Markdown
+## 基础 Markdown
 
 支持**加粗**、*斜体*、~~删除线~~、[链接](https://fixit.lruihao.cn/zh-cn/)、`行内代码`，以及快捷键样式 <kbd>Ctrl</kbd>+<kbd>C</kbd>。
 
@@ -41,7 +41,7 @@ Emoji 表情：:tada: :rocket: :cat: :coffee:
 
 [^note]: 这是一个脚注的内容，点击编号可跳转。
 
-## 2 数学公式
+## 数学公式
 
 数学公式由 KaTeX 服务端渲染（Hugo `transform.ToMath`），无客户端闪烁。
 
@@ -53,7 +53,7 @@ $$
 \int_{-\infty}^{\infty} e^{-x^2} \, dx = \sqrt{\pi}
 $$
 
-## 3 代码块
+## 代码块
 
 普通代码块，自带复制按钮：
 
@@ -112,7 +112,7 @@ const features = [
 console.log(features.join("\n"));
 ```
 
-## 4 图片
+## 图片
 
 `image` shortcode 自动生成多尺寸 WebP、懒加载，并支持点击灯箱预览：
 
@@ -122,7 +122,7 @@ console.log(features.join("\n"));
 
 {{< image src="/images/avatar.jpg" width="300" caption="图注：width=300" >}}
 
-## 5 图表
+## 图表
 
 Mermaid 图表内置 pan/zoom、下载 SVG 等交互，暗色模式自动切换：
 
@@ -134,7 +134,7 @@ flowchart LR
     C --> E[EdgeOne Pages 国内 CDN]
 ```
 
-## 6 提示容器
+## 提示容器
 
 `admonition` 支持 note / tip / info / warning / danger / quote 等类型：
 
@@ -168,13 +168,13 @@ flowchart LR
 > > [!caution] 警示可以在警示中嵌套。
 > > > [!tip] 甚至可以多层嵌套。
 
-## 7 折叠面板
+## 折叠面板
 
 {{< details summary="点开查看隐藏内容" >}}
 这是一个 `details` 折叠面板，适合放补充说明或剧透内容。
 {{< /details >}}
 
-## 8 标签页
+## 标签页
 
 {{< tabs "演示标签页" >}}
 {{< tab "第一页" >}}
@@ -185,7 +185,7 @@ flowchart LR
 {{< /tab >}}
 {{< /tabs >}}
 
-## 9 时间线
+## 时间线
 
 {{< timeline >}}
 events:

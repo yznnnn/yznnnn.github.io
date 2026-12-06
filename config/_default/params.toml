@@ -307,7 +307,8 @@ auto = true
 # Available values: ["start", "end"]
 position = "end"
 # Supersede `markup.tableOfContents` settings.
-ordered = false
+# 需与 [heading.number] 同时开启，标题才会自动编号
+ordered = true
 start_level = 2
 end_level = 6
 # Whether to decrease the H1 heading level in content.
@@ -341,7 +342,8 @@ capitalize = false
 # Must set `params.toc.ordered` to true.
 [heading.number]
 # Whether to enable auto heading numbering.
-enable = false
+# 格式 1. / 1.1. / 1.1.1.，由 CSS 计数器生成
+enable = true
 # Only enable in main section pages (default is posts).
 only_main_section = true
 
