@@ -138,9 +138,9 @@ end_flag = ""
 #    With the `author = "authors"` taxonomy registered, this also creates
 #    `/authors/<key>/` archive pages via the generic taxonomy templates.
 [author]
-name = ""
+name = "yzn"
 email = ""
-link = ""
+link = "https://github.com/yznnnn"
 avatar = "/images/avatar.jpg"
 
 # Link configuration.
@@ -1146,7 +1146,7 @@ columns = 1
 # class = "fa-brands fa-x-twitter"
 # ```
 [social]
-GitHub = ""
+GitHub = "yznnnn"
 Linkedin = ""
 Twitter = ""
 Instagram = ""

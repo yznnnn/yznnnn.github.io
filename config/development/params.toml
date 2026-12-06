@@ -6,11 +6,6 @@
 description = "This is my new Hugo FixIt site"
 keywords = ["Hugo", "FixIt"]
 
-[author]
-name = "yzn"
-email = ""
-link = ""
-
 [app]
 title = "My Blog"
 
