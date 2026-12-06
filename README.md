@@ -45,22 +45,27 @@ Get-ChildItem "$env:TEMP\sass_out" | Move-Item -Destination .environment -Force
 Remove-Item .environment\dart-sass
 ```
 
-拉取主题子模块并日常使用：
+拉取主题子模块：
 
 ```powershell
 git submodule update --init --recursive
-$env:Path = "c:\Users\yzn\project\Blog\.environment;$env:Path"
-
-hugo server -D        # 本地预览 http://localhost:1313
-hugo --gc --minify    # 生产构建，输出 public/
 ```
 
-也可以用 npm scripts（同样要求 hugo 在 PATH）：`npm run server` / `npm run build`。
+日常命令已封装为 npm scripts（通过 [scripts/run.js](scripts/run.js) 自动使用 `.environment` 锁定的工具链，无需手动设置 PATH）：
+
+```powershell
+npm run server              # 本地预览 http://localhost:1313
+npm run build               # 生产构建，输出 public/
+npm run new -- posts/xx.md  # 新建文章
+```
+
+不经过 npm 的等价原始命令（hugo server -D / hugo --gc --minify / hugo new）需先设置
+`$env:Path = "c:\Users\yzn\project\Blog\.environment;$env:Path"`。
 
 ## 写作
 
 ```powershell
-hugo new posts/my-post.md
+npm run new -- posts/my-post.md
 ```
 
 Front matter 常用字段见 [FixIt 文档](https://fixit.lruihao.cn/zh-cn/docs/content-management/front-matter/)。
