@@ -1,0 +1,11 @@
+node_modules/
+build/
+public/
+resources/
+
+.hugo_build.lock
+_vendor
+jsconfig.json
+
+# 本地工具链（版本锁定的二进制，不入库）
+.environment/

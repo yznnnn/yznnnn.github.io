@@ -1,0 +1,10 @@
+{
+  "name": "blog",
+  "version": "1.0.0",
+  "description": "Personal blog based on Hugo + FixIt theme (git submodule, versions locked).",
+  "scripts": {
+    "build": "hugo --gc --minify --logLevel info",
+    "server": "hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 -O",
+    "server:production": "npm run server -- --environment production"
+  }
+}

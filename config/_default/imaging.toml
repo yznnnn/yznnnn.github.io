@@ -1,0 +1,13 @@
+# -------------------------------------------------------------------------------------
+# Imaging Configuration
+# See: https://gohugo.io/configuration/imaging/
+# -------------------------------------------------------------------------------------
+
+_merge = "shallow"
+
+# Hugo v0.163.0 起 quality 需按格式分别设置（imaging.quality 已弃用）
+[imaging.jpeg]
+quality = 75
+
+[imaging.webp]
+quality = 75
