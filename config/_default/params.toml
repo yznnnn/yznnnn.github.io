@@ -138,7 +138,7 @@ end_flag = ""
 #    With the `author = "authors"` taxonomy registered, this also creates
 #    `/authors/<key>/` archive pages via the generic taxonomy templates.
 [author]
-name = "yzn"
+name = "yznnnn"
 email = ""
 link = "https://github.com/yznnnn"
 avatar = "/images/avatar.jpg"
@@ -1108,7 +1108,7 @@ avatar_url = ""
 # Identifier of avatar menu link.
 avatar_menu = ""
 # Title shown in home page (HTML format is supported).
-title = "yzn"
+title = "yznnnn"
 # Subtitle shown in home page (HTML format is supported).
 subtitle = "人生南北多歧路，将相神仙，总要凡人做。"
 # Whether to use typeit animation for subtitle.
