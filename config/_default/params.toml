@@ -1108,9 +1108,9 @@ avatar_url = ""
 # Identifier of avatar menu link.
 avatar_menu = ""
 # Title shown in home page (HTML format is supported).
-title = ""
+title = "yzn"
 # Subtitle shown in home page (HTML format is supported).
-subtitle = ""
+subtitle = "人生南北多歧路，将相神仙，总要凡人做。"
 # Whether to use typeit animation for subtitle.
 typeit = true
 # Whether to show social links.
