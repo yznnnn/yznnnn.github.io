@@ -118,6 +118,10 @@ console.log(features.join("\n"));
 
 {{< image src="/images/avatar.jpg" caption="图注：自动懒加载 + 灯箱预览" >}}
 
+通过 `width` / `height` 参数控制显示尺寸（单位像素）：
+
+{{< image src="/images/avatar.jpg" width="300" caption="图注：width=300" >}}
+
 ## 5 图表
 
 Mermaid 图表内置 pan/zoom、下载 SVG 等交互，暗色模式自动切换：
