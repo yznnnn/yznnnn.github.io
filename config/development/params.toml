@@ -7,7 +7,8 @@ description = "This is my new Hugo FixIt site"
 keywords = ["Hugo", "FixIt"]
 
 [app]
-title = "My Blog"
+# v1 键名：app.title 已更名为 app.name
+name = "yzn 的博客"
 
 [home]
 

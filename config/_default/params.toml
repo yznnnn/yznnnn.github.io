@@ -954,7 +954,7 @@ blur = false
 # Header title configuration.
 [header.title]
 # URL of the logo.
-logo = ""
+logo = "/images/avatar.jpg"
 # Title name.
 name = ""
 # You can add extra information before the name (HTML format is supported), such as icons.
