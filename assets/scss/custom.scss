@@ -9,3 +9,12 @@
 .single .content > h2.heading-element .heading-numbered::before {
   content: counter(h2) " ";
 }
+
+// 目录（TOC）编号与正文保持一致：一级不带末尾点，深层各级带点
+.toc .toc-content ol > li::before {
+  content: counters(toc-counter, ".") " ";
+}
+
+.toc .toc-content ol ol > li::before {
+  content: counters(toc-counter, ".") ". ";
+}
