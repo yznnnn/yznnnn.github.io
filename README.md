@@ -74,16 +74,23 @@ Front matter 常用字段见 [FixIt 文档](https://fixit.lruihao.cn/zh-cn/docs/
 
 ```mermaid
 flowchart LR
-    A[本地写作] -- git push --> B[Gitea 内网仓库<br/>源码唯一事实源]
-    B -- push mirror --> C[GitHub 公网中转]
+    A[本地写作] -- 一次 git push --> B[Gitea 内网仓库<br/>源码事实源]
+    A -- 同一次 push --> C[GitHub 公网]
     C --> D[GitHub Actions<br/>deploy.yml]
     D --> E[GitHub Pages<br/>国际访问]
     C -- 关联仓库自动构建 --> F[EdgeOne Pages<br/>国内 CDN]
 ```
 
-- 源码唯一事实源在内网 Gitea；发布端构建都只认 GitHub
+- `origin` 挂载了双推送地址：一条 `git push origin main` 同时更新 Gitea（备份与事实源）和 GitHub（发布端）
 - GitHub Pages：推送后由 `.github/workflows/deploy.yml` 自动构建发布
-- EdgeOne Pages（腾讯云）：关联 GitHub 仓库自动构建，构建命令需含 Dart Sass 安装，如 `npm i -g sass && hugo --minify`
+- EdgeOne Pages（腾讯云）：关联 GitHub 仓库自动构建，构建命令需含 Dart Sass 安装与 baseURL 覆盖，如 `npm i -g sass && hugo --minify --baseURL https://你的访问域名`
+
+换机器克隆后需重新配置双推送地址（`.git/config` 不入库）：
+
+```powershell
+git remote set-url --add --push origin https://github.com/yznnnn/Blog.git
+git remote set-url --add --push origin http://10.26.0.6:3000/personal/Blog.git
+```
 
 ## 升级版本
 
@@ -93,6 +100,6 @@ flowchart LR
 
 ## 上线前待办
 
-- [ ] 修改站点标题与作者信息：`config/production/hugo.toml`、`config/production/params.toml`
-- [ ] Gitea 仓库设置中配置 push mirror 到 GitHub 并推送 `main`
+- [x] 修改站点标题与作者信息：`config/production/hugo.toml`、`config/production/params.toml`
+- [ ] GitHub 仓库 Pages → Source 选 `GitHub Actions`；首次 `git push origin main`（双推 Gitea + GitHub）
 - [ ] EdgeOne Pages 关联 GitHub 仓库，验证含 Dart Sass 的构建命令
