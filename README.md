@@ -1,0 +1,93 @@
+# Blog
+
+基于 [Hugo](https://gohugo.io/) + [FixIt](https://github.com/hugo-fixit/FixIt) 主题的个人博客。全链路版本锁定，构建可复现。
+
+## 版本锁定
+
+| 组件 | 版本 | 锁定方式 |
+|------|------|---------|
+| Hugo | 0.171.1 | 本地二进制 `.environment/hugo.exe`（不入库） |
+| Dart Sass | 1.99.0 | 本地二进制 `.environment/`（FixIt v1 构建必需） |
+| FixIt 主题 | v1.0.0-rc.5 | git 子模块 `themes/FixIt`，版本随仓库入库 |
+| CI Hugo | 0.171.1 | `.github/workflows/deploy.yml` 中硬编码 |
+
+## 目录结构
+
+```text
+├── .environment/          # 本地工具链（gitignore，不入库）
+├── .github/workflows/     # GitHub Pages 自动部署
+├── assets/                # 自定义样式（assets/scss/custom.scss）与脚本
+├── archetypes/            # 新建文章的模板
+├── config/
+│   ├── _default/          # 基础配置（hugo/params/markup/menus...）
+│   ├── development/       # 开发环境覆盖
+│   └── production/        # 生产环境覆盖（站点标题、作者信息在此修改）
+├── content/
+│   ├── authors/           # 作者归档页
+│   └── posts/             # 博文
+└── themes/FixIt/          # 主题（git 子模块，勿手动修改）
+```
+
+## 快速开始
+
+克隆后需先恢复本地工具链（`.environment` 不入库）：
+
+```powershell
+# Hugo v0.171.1
+curl.exe -sSL -o "$env:TEMP\hugo.zip" "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_windows-amd64.zip"
+Expand-Archive -Force "$env:TEMP\hugo.zip" "$env:TEMP\hugo_out"; New-Item -ItemType Directory -Force .environment
+Copy-Item "$env:TEMP\hugo_out\hugo.exe" .environment\
+
+# Dart Sass 1.99.0
+curl.exe -sSL -o "$env:TEMP\sass.zip" "https://github.com/sass/dart-sass/releases/download/1.99.0/dart-sass-1.99.0-windows-x64.zip"
+Expand-Archive -Force "$env:TEMP\sass.zip" "$env:TEMP\sass_out"
+Get-ChildItem "$env:TEMP\sass_out" | Move-Item -Destination .environment -Force
+Remove-Item .environment\dart-sass
+```
+
+拉取主题子模块并日常使用：
+
+```powershell
+git submodule update --init --recursive
+$env:Path = "c:\Users\yzn\project\Blog\.environment;$env:Path"
+
+hugo server -D        # 本地预览 http://localhost:1313
+hugo --gc --minify    # 生产构建，输出 public/
+```
+
+也可以用 npm scripts（同样要求 hugo 在 PATH）：`npm run server` / `npm run build`。
+
+## 写作
+
+```powershell
+hugo new posts/my-post.md
+```
+
+Front matter 常用字段见 [FixIt 文档](https://fixit.lruihao.cn/zh-cn/docs/content-management/front-matter/)。
+
+## 部署架构
+
+```mermaid
+flowchart LR
+    A[本地写作] -- git push --> B[Gitea 内网仓库<br/>源码唯一事实源]
+    B -- push mirror --> C[GitHub 公网中转]
+    C --> D[GitHub Actions<br/>deploy.yml]
+    D --> E[GitHub Pages<br/>国际访问]
+    C -- 关联仓库自动构建 --> F[EdgeOne Pages<br/>国内 CDN]
+```
+
+- 源码唯一事实源在内网 Gitea；发布端构建都只认 GitHub
+- GitHub Pages：推送后由 `.github/workflows/deploy.yml` 自动构建发布
+- EdgeOne Pages（腾讯云）：关联 GitHub 仓库自动构建，构建命令需含 Dart Sass 安装，如 `npm i -g sass && hugo --minify`
+
+## 升级版本
+
+- **主题**：`git -C themes/FixIt fetch --tags && git -C themes/FixIt checkout <新tag>`，注意阅读 [FixIt release notes](https://github.com/hugo-fixit/FixIt/releases) 中的破坏性变更
+- **Hugo**：替换 `.environment/hugo.exe` 并同步修改 `.github/workflows/deploy.yml` 中的 `hugo-version`
+- **Dart Sass**：替换 `.environment/` 下的 sass 文件（FixIt v1 要求 ≥ 1.99.0）
+
+## 上线前待办
+
+- [ ] 修改站点标题与作者信息：`config/production/hugo.toml`、`config/production/params.toml`
+- [ ] Gitea 仓库设置中配置 push mirror 到 GitHub 并推送 `main`
+- [ ] EdgeOne Pages 关联 GitHub 仓库，验证含 Dart Sass 的构建命令
