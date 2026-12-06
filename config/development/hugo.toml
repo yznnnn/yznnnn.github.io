@@ -1,5 +1,3 @@
-title = "Hugo FixIt Blog"
-theme = [
-  "FixIt",
-  "shortcode-docs-bookmark"
-]
+# 开发环境配置覆盖
+# 主题版本由 git 子模块锁定，见 .gitmodules
+theme = ["FixIt"]
