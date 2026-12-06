@@ -2,3 +2,10 @@
 // Custom style
 // 自定义样式（FixIt v1 规范路径，替代已弃用的 assets/css/_custom.scss）
 // ==============================
+
+// 标题编号：一级标题（h2）不带末尾点，如「1 基础 Markdown」
+// 其余各级保持主题默认（1.1. / 1.1.1.）
+// 本文件在主题全部样式之后加载（highest priority），同特异性规则可覆盖
+.single .content > h2.heading-element .heading-numbered::before {
+  content: counter(h2) " ";
+}
