@@ -1,26 +1,20 @@
+# -------------------------------------------------------------------------------------
+# 生产环境参数覆盖（上线前修改为自己的站点信息）
+# 完整参数见 config/_default/params.toml
+# -------------------------------------------------------------------------------------
+
 description = "This is my new Hugo FixIt site"
 keywords = ["Hugo", "FixIt"]
 
 [author]
-name = "Lruihao"
+name = "yzn"
 email = ""
-link = "https://github.com/Lruihao"
-avatar = "https://lruihao.cn/images/avatar.jpg"
+link = ""
 
 [app]
-title = "Hugo FixIt Blog"
-
-[header]
-
-[header.title]
-logo = "/hugo-fixit-starter1/images/fixit.min.svg"
+title = "My Blog"
 
 [home]
 
 [home.profile]
 enable = true
-
-[customPartials]
-head = [
-  "inject/fixit-docs-bookmark.html",
-]
