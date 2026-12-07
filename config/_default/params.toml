@@ -229,10 +229,10 @@ downloadable = false
 fullscreen = false
 # Whether to enable line numbers toggle button in the code block header.
 # Only available in classic mode.
-line_nos_toggler = true
+line_nos_toggler = false
 # Whether to enable toggle line wrapping button in the code block header.
 # Only available in classic mode.
-line_wrap_toggler = true
+line_wrap_toggler = false
 # Whether to enable code edit button in the code block header (**experimental**).
 # Only available in classic mode.
 editable = false
