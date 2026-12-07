@@ -42,3 +42,50 @@
 .toc .toc-content ol ol > li::before {
   content: counters(toc-counter, ".") ". ";
 }
+
+// 单页布局：合集栏移到右列顶部（目录上方），正文占据左侧全部区域
+// md-up 生效（主题此时以内联 aside 渲染双栏）；sm 以下主题隐藏 aside，不受影响
+// col1 轨道宽度与 page-style('custom') 各断点同值（62%/68%），正文实际宽度不变、只改位置：
+// 从「居中夹在两栏之间」变为「贴左、右栏贴右」，中间为留白；xl 的 1280px 上限仍由 page-style 提供
+// 注意：grid 中合集行高=自身高度，sticky 不再生效（目录行高为 1fr，吸顶保留）
+// 断点用 up 方向（≥960 / ≥1200），主题 media() 默认是互斥区间，xl 只写列宽覆盖会被跳过
+@include media('md', 'up') {
+  main.fi-container:has(> article.page.single) {
+    display: grid;
+    grid-template-columns: minmax(0, 62%) minmax(150px, 16%);
+    grid-template-rows: auto 1fr;
+    justify-content: space-between;
+    column-gap: 1rem;
+    align-items: start;
+
+    > article.page.single {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      // 覆盖 page-style 的百分比宽度，让正文填满 col1 轨道（轨道已承载宽度语义）。
+      // 必须 !important：主题 page-style 规则的 :is() 参数含 #comments>.comment，
+      // 特异性为 (1,2,0)，ID 级别，普通选择器无法超越
+      width: auto !important;
+    }
+
+    > aside.aside-collection {
+      grid-column: 2;
+      grid-row: 1;
+      margin-bottom: 0; // 主题为 sticky 栏留 8rem，grid 中会把目录推得过远
+      // 必须禁用主题的 sticky：Chromium 对 grid item 的 sticky 约束是整个 grid 容器
+      // 而非所在行区间，导致合集和目录（同为 sticky、同 top 偏移）滚动时完全重叠。
+      // 用 static 而非 relative：relative 会继承主题 mixin 的 top 偏移（header 高度）被下推
+      position: static;
+    }
+
+    > aside#toc-auto {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+}
+
+@include media('lg', 'up') {
+  main.fi-container:has(> article.page.single) {
+    grid-template-columns: minmax(0, 68%) minmax(150px, 16%);
+  }
+}
