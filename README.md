@@ -12,7 +12,7 @@
 | Dart Sass       | `dartSass`               | 同上；CI `dart-sass-gha` 亦读取该文件（不再用 latest）           |
 | FixIt 主题      | `fixitTheme`             | 整树入库 `themes/FixIt`；init 核对磁盘版本与记录一致             |
 | Node.js         | `node`                   | package.json `engines` 与其保持一致（init 交叉核对）             |
-| 仓库 / 双推地址 | `repos.publish`          | init 把 GitHub 发布端补进 origin 双推（第一条）；第二条自动取克隆来源（Gitea） |
+| 仓库 / 发布地址 | `repos.publish`          | init 幂等配置独立发布 remote `github`；origin 保持克隆来源（Gitea 事实源），不配双推 |
 
 ## 目录结构
 
@@ -47,18 +47,18 @@ npm run init
 - 按 [environment.json](environment.json) 锁定的版本，下载当前平台（Windows / Linux × x64 / arm64）的 Hugo 与 Dart Sass 到 `.environment/`；Hugo 下载后用官方 checksums.txt 做 SHA256 校验，Dart Sass 打印哈希供人工比对
 - 下载优先走 Node 内置 fetch，失败自动回退 curl / wget（遵循 `http_proxy` / `https_proxy` 代理环境变量）
 - 交叉核对 themes/FixIt 实际版本与 environment.json 记录、package.json 的 node 要求（不一致仅警告）
-- 按 [environment.json](environment.json) 的 `repos.publish` 自动补齐 origin 双推：GitHub 发布端在前、克隆来源（自建 Gitea）在后（幂等，已符合时跳过）
+- 按 [environment.json](environment.json) 的 `repos.publish` 幂等配置独立发布 remote `github`（已存在则不动）；origin 只保留克隆来源（事实源），残留双推 pushurl 会被清除
 - 组件版本已正确时自动跳过下载；`npm run init -- --force` 强制重新下载
 
 日常命令已封装为 npm scripts（通过 [scripts/run.mjs](scripts/run.mjs) 自动使用 `.environment` 锁定的工具链，无需手动设置 PATH）：
 
 ```powershell
-npm run init                # 拉取/恢复 .environment 工具链 + 配置 origin 双推（--force 强制重下）
+npm run init                # 拉取/恢复 .environment 工具链 + 配置 github 发布 remote（--force 强制重下）
 npm run server              # 本地预览 http://localhost:1313
 npm run server:proxy        # 容器/远程开发时经 code-server 代理预览（http://localhost:8080/absproxy/1313/）
 npm run build               # 生产构建，输出 public/
 npm run new -- posts/xx.md  # 新建文章
-npm run deploy              # 本地构建验证 + git push（双推 Gitea 与 GitHub，触发 CI 发布）
+npm run deploy              # 本地构建验证 + 推 Gitea（备份）+ 推 GitHub 发布（触发 CI）
 ```
 
 ## 写作
@@ -73,18 +73,19 @@ Front matter 常用字段见 [FixIt 文档](https://fixit.lruihao.cn/zh-cn/docs/
 
 ```mermaid
 flowchart LR
-    A[本地写作] -- 一次 git push --> B[Gitea 内网仓库<br/>源码事实源]
-    A -- 同一次 push --> C[GitHub 公网]
+    A[本地写作] -- 日常 git pull / push --> B[Gitea 内网仓库<br/>源码事实源]
+    A -- npm run deploy --> C[GitHub 公网<br/>发布端]
     C --> D[GitHub Actions<br/>deploy.yml]
     D --> E[GitHub Pages<br/>国际访问]
     C -- 关联仓库自动构建 --> F[EdgeOne Pages<br/>国内 CDN]
 ```
 
-- `origin` 挂载了双推送地址：一条 `git push origin main` 同时更新 Gitea（备份与事实源）和 GitHub（发布端）
+- `origin` 即 Gitea（事实源）：日常 `git pull` / `git push` 只与它交互
+- `npm run deploy` = 本地构建验证 → 推 `origin`（发布内容先落事实源）→ 推独立 remote `github`（触发 CI）
 - GitHub Pages：推送后由 `.github/workflows/deploy.yml` 自动构建发布
 - EdgeOne Pages（腾讯云）：关联 GitHub 仓库自动构建，构建命令需含 Dart Sass 安装与 baseURL 覆盖，如 `npm i -g sass && hugo --minify --baseURL https://你的访问域名`
 
-换机器克隆后无需手动配置双推：Gitea 经 VNT 虚拟局域网可达，加入组网后直接克隆，`npm run init` 会把 [environment.json](environment.json) 的 `repos.publish`（GitHub 发布端）补进 origin 的 push 地址，第二条自动取克隆来源（自建 Gitea，事实源）；`.git/config` 不入库，每次克隆后跑一次 init 即可。若临时从 GitHub 克隆，双推只剩发布端，init 会提示如何补回 Gitea。
+换机器克隆后无需手动配置发布 remote：Gitea 经 VNT 虚拟局域网可达，加入组网后直接从 Gitea 克隆，`npm run init` 会把 [environment.json](environment.json) 的 `repos.publish`（GitHub 发布端）配置成独立 remote `github`（幂等，已符合时跳过）；`.git/config` 不入库，每次克隆后跑一次 init 即可。若临时从 GitHub 克隆（origin 即发布端），init 会跳过创建并提示。
 
 ## 升级版本
 
@@ -103,5 +104,5 @@ flowchart LR
 ## 上线前待办
 
 - [X] 修改站点标题与作者信息：`config/production/hugo.toml`、`config/production/params.toml`
-- [X] GitHub 仓库 Pages → Source 选 `GitHub Actions`；首次 `git push origin main`（双推 Gitea + GitHub）
+- [X] GitHub 仓库 Pages → Source 选 `GitHub Actions`；首次发布 `npm run deploy`
 - [ ] EdgeOne Pages 关联 GitHub 仓库，验证含 Dart Sass 的构建命令

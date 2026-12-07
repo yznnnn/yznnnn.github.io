@@ -12,8 +12,8 @@
  *       打印 SHA256 供人工比对）
  *   2. 若存在 .gitmodules，执行 git submodule update --init --recursive
  *      （FixIt 主题已整树入库，当前仓库无子模块，此步自动跳过）
- *   3. 把 environment.json 的 repos.publish（发布端）补进 origin 双推，第二条取克隆来源
- *      （幂等，已符合时跳过）
+ *   3. 把 environment.json 的 repos.publish（发布端）配置为独立 remote github（幂等，已符合时跳过）；
+ *      origin 只保留克隆来源（Gitea 事实源），清除残留的双推 pushurl
  *
  * 版本单一事实源是仓库根目录的 environment.json（Hugo / Dart Sass / FixIt / node / 仓库地址）；
  * 本脚本同时把磁盘上的 FixIt 版本、package.json 的 node engines 与其交叉核对（不一致仅警告）。
@@ -528,8 +528,8 @@ function checkNodeEngine() {
   }
 }
 
-// ── 仓库远程地址：把 environment.json.repos.publish 补进 origin 双推（幂等）──
-// 双推第二条不进配置文件：自动取当前 origin 拉取地址（即克隆来源，自建 Gitea 事实源）。
+// ── 仓库远程地址：origin 保持克隆来源（Gitea 事实源，不配双推），
+//    repos.publish 配置为独立发布 remote github（幂等；发布用 npm run deploy）──
 export function applyRemotes() {
   const publish = CFG.repos?.publish;
   if (!publish) {
@@ -550,32 +550,33 @@ export function applyRemotes() {
     return;
   }
 
-  // 双推顺序：publish（GitHub，发布端）在前，克隆来源（Gitea 事实源）在后；二者相同则只留发布端
   const fetchUrl = out(git("remote", "get-url", "origin"));
-  const wantPush = fetchUrl === publish ? [publish] : [publish, fetchUrl];
-  // get-url --push 在未配置 pushurl 时会回退打印拉取地址，故用 config 精确判断
+
+  // origin 只保留克隆来源（事实源）：残留双推 pushurl 会把发布端混进日常推送，清除
   const curPush = out(git("config", "--get-all", "remote.origin.pushurl")).split("\n").filter(Boolean);
-  if (wantPush.length === curPush.length && wantPush.every((u, i) => curPush[i] === u)) {
-    log(`  双推地址已符合配置，跳过（${wantPush.join(" → ")}）`);
-    warnGiteaMissingFromPush(fetchUrl, publish);
+  for (const u of curPush) {
+    fail(git("remote", "set-url", "--delete", "--push", "origin", u), `移除 origin 残留 push 地址 ${u}`);
+  }
+  if (curPush.length) {
+    log(`  已移除 origin 的 ${curPush.length} 条 push 地址，日常推送只走克隆来源（${fetchUrl}）`);
+  }
+
+  // 发布端：独立 remote github，与 origin 分开，发布（npm run deploy）才推；
+  // 已存在则不动，允许手动改成 SSH 等地址
+  if (fetchUrl === publish) {
+    warn("  ⚠ origin 即发布端（从 GitHub 克隆），跳过创建 github remote；此时发布用 git push origin main");
+    warn("  （如需恢复 Gitea 事实源：git remote set-url origin <自建 Gitea 地址> 后重跑 npm run init）");
     return;
   }
-  for (const u of curPush) {
-    fail(git("remote", "set-url", "--delete", "--push", "origin", u), `删除旧 push 地址 ${u}`);
+  const gh = git("remote", "get-url", "github");
+  if (gh.status !== 0) {
+    fail(git("remote", "add", "github", publish), `创建发布 remote github → ${publish}`);
+    log(`  已创建发布 remote：github → ${publish}`);
+  } else if (out(gh) !== publish) {
+    warn(`  ⚠ github remote 指向 ${out(gh)}，与 environment.json.repos.publish（${publish}）不一致，保持不动（对齐：git remote set-url github ${publish}）`);
+  } else {
+    log(`  发布 remote 已符合配置，跳过（github → ${publish}）`);
   }
-  fail(git("remote", "set-url", "--push", "origin", wantPush[0]), `设置 push 地址 ${wantPush[0]}`);
-  for (const u of wantPush.slice(1)) {
-    fail(git("remote", "set-url", "--add", "--push", "origin", u), `追加 push 地址 ${u}`);
-  }
-  log(`  双推地址已按配置重建：${wantPush.join(" → ")}`);
-  warnGiteaMissingFromPush(fetchUrl, publish);
-}
-
-// 从发布端克隆时双推退化为单推，Gitea 事实源不会更新：提示补齐方式，不擅自猜测地址
-function warnGiteaMissingFromPush(fetchUrl, publish) {
-  if (fetchUrl !== publish) return;
-  warn("  ⚠ 当前克隆来自发布端（GitHub），双推不会更新自建 Gitea 事实源");
-  warn("  （如需补齐：git remote set-url --add --push origin <自建 Gitea 地址>）");
 }
 
 // ── 主流程 ──────────────────────────────────────────────────────────────────
@@ -623,7 +624,7 @@ async function main() {
   log("[3/4] 主题子模块（存在 .gitmodules 时拉取）");
   updateSubmodules();
 
-  log("[4/4] 仓库远程地址（按 environment.json.repos 配置 origin 双推，幂等）");
+  log("[4/4] 仓库远程地址（origin=事实源不配双推；repos.publish → 独立 remote github，幂等）");
   applyRemotes();
 
   const hugoV = toolVersion(path.join(ENV_DIR, plan.hugoBin), ["version"], false)?.split("\n")[0] ?? "未知";
