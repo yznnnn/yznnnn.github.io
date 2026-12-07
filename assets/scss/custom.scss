@@ -5,6 +5,11 @@
 
 @use "core/mixins" as *;
 
+// 网络字体：霞鹜文楷屏幕版（正文/标题）+ Fira Mono（代码）
+// 字族在 config/_default/params.toml [appearance] 配置；Sass 会把纯 CSS @import 提升到编译产物顶部
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-web/style.css?display=swap');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/fira-mono@5.2.7/index.min.css');
+
 // 正文页宽：配合 config/_default/params.toml 的 page_style = "custom"
 // 断点：md 960–1199 / lg 1200–1439 / xl ≥1440；sm/xs 沿用主题默认（80% / 100%）
 // 行长校准（字号 16px）：md ≈38–45 字/行，lg ≈50–61 字/行，xl 封顶 1280px ≈80 字/行

@@ -1507,7 +1507,9 @@ post_footer_after = []
 # Note: Color values must use hex format (e.g. "#ff0000"), CSS named colors (e.g. "red") are not supported.
 [appearance]
 # Global Typography #
-global_font_family = ""
+# 霞鹜文楷屏幕版 webfont 在 assets/scss/custom.scss 顶部 @import 引入；
+# "LXGW WenKai" 是本地已装字体的回退，线上访客走 webfont。
+global_font_family = '"LXGW WenKai Screen", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", serif'
 global_font_size = ""
 global_font_weight = ""
 global_line_height = ""
@@ -1535,7 +1537,8 @@ selection_color_dark = ""
 header_background_color = ""
 header_background_color_dark = ""
 header_title_font_size = ""
-header_title_font_family = ""
+# 主题此版本中站名标题字族派生自默认值而非 global_font_family 的用户覆盖，需显式指定
+header_title_font_family = '"LXGW WenKai Screen", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", serif'
 menu_font_size = ""
 menu_active_color = ""
 menu_active_color_dark = ""
@@ -1584,7 +1587,8 @@ pagination_link_hover_color_dark = ""
 # Code #
 code_color = ""
 code_color_dark = ""
-code_font_family = ""
+# 与 custom.scss 顶部 @import 的 Fira Mono webfont 配套
+code_font_family = '"Fira Mono", "JetBrains Mono", monospace'
 code_header_color = ""
 code_header_color_dark = ""
 code_header_background_color = ""
