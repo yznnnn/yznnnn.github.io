@@ -8,7 +8,7 @@
 | ---------- | ----------- | -------------------------------------------------------------------------------------- |
 | Hugo       | 0.171.1     | 本地二进制 `.environment/hugo`（Windows 为 `.exe`；`npm run init` 恢复，不入库） |
 | Dart Sass  | 1.99.0      | 本地二进制 `.environment/`（FixIt v1 构建必需，`npm run init` 恢复）               |
-| FixIt 主题 | v1.0.0-rc.5 | 整树放入 `themes/FixIt`，随仓库入库（构建不依赖 GitHub） |
+| FixIt 主题 | v1.0.0-rc.5 | 整树放入 `themes/FixIt`，随仓库入库（构建不依赖 GitHub）                             |
 | CI Hugo    | 0.171.1     | `.github/workflows/deploy.yml` 中硬编码                                              |
 
 ## 目录结构
@@ -49,6 +49,7 @@ npm run init
 ```powershell
 npm run init                # 拉取/恢复 .environment 工具链（--force 强制重下）
 npm run server              # 本地预览 http://localhost:1313
+npm run server:proxy        # 容器/远程开发时经 code-server 代理预览（http://localhost:8080/proxy/1313/）
 npm run build               # 生产构建，输出 public/
 npm run new -- posts/xx.md  # 新建文章
 npm run deploy              # 本地构建验证 + git push（双推 Gitea 与 GitHub，触发 CI 发布）
