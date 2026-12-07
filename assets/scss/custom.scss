@@ -3,6 +3,7 @@
 // 自定义样式（FixIt v1 规范路径，替代已弃用的 assets/css/_custom.scss）
 // ==============================
 
+@use "core/functions" as *;
 @use "core/mixins" as *;
 
 // 网络字体：霞鹜文楷屏幕版（正文/标题）+ Fira Mono（代码）
@@ -43,6 +44,25 @@
   content: counters(toc-counter, ".") ". ";
 }
 
+// 全站统一纸张配色：画布 = 主题底色向石板蓝（#1e293b，冷调）压暗一档的冷灰
+// （淘汰无色温的 #f5f5f5 类纯灰），明/暗模式各自基于主题变量适配；
+// topbar（sticky 需不透明）覆盖为同一画布色——消除主题默认暖灰与画布的色温冲突。
+// 不限页面/断点：首页、归档、移动端与单页共用同一套表面（冷灰画布 + 白色内容面）。
+// 注意：SCSS 自定义属性的值按纯文本解析，fi-var() 必须用 #{} 插值才会被求值
+body {
+  background-color: color-mix(in srgb, fi-var(global-background-color), #1e293b 8%);
+  --fi-header-background-color: #{color-mix(in srgb, fi-var(global-background-color), #1e293b 8%)};
+}
+
+// 贡献热力图：主题把空格子定义为「主题底色加暗 6%」（编译期固定 ≈ #f0f0f0），
+// 在全站统一的灰画布上比画布还浅，格子边界消失——
+// 给整个图块铺一张与正文同款的白纸卡片（直角 + 右下柔和投影），恢复「白底衬灰格」的原生对比
+.contribution-graph {
+  background-color: fi-var(global-background-color);
+  padding: 1.5rem;
+  @include box-shadow(always, (3px 4px 8px rgba(0, 0, 0, 0.05), 12px 16px 32px rgba(0, 0, 0, 0.09)));
+}
+
 // 单页布局：合集栏移到右列顶部（目录上方）；正文在「目录栏以左的容器区域」内水平居中——
 // 正文两侧留白等宽（左右各一条 1fr 空轨道），目录仍贴容器右缘
 // md-up 生效（主题此时以内联 aside 渲染双栏）；sm 以下主题隐藏 aside，不受影响
@@ -53,10 +73,11 @@
 @include media('md', 'up') {
   main.fi-container:has(> article.page.single) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 62%) minmax(0, 1fr) minmax(150px, 16%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 62%) minmax(0, 1fr) minmax(200px, 24%);
     grid-template-rows: auto 1fr;
     column-gap: 1rem;
     align-items: start;
+    padding-block-start: 1.5rem; // 与顶部导航栏隔开适当距离
 
     > article.page.single {
       grid-column: 2;
@@ -66,6 +87,12 @@
       // 必须 !important：主题 page-style 规则的 :is() 参数含 #comments>.comment，
       // 特异性为 (1,2,0)，ID 级别，普通选择器无法超越
       width: auto !important;
+
+      // 悬浮纸张卡片：主题底色 + 直角 + 柔和投影（偏向右下），并给足纸张内边距
+      // （覆盖主题 .page 的 padding-inline 0.5rem）
+      background-color: fi-var(global-background-color);
+      padding: 1.5rem 2rem;
+      @include box-shadow(always, (3px 4px 8px rgba(0, 0, 0, 0.05), 12px 16px 32px rgba(0, 0, 0, 0.09)));
     }
 
     > aside.aside-collection {
@@ -87,6 +114,6 @@
 
 @include media('lg', 'up') {
   main.fi-container:has(> article.page.single) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 68%) minmax(0, 1fr) minmax(150px, 16%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 68%) minmax(0, 1fr) minmax(200px, 24%);
   }
 }
