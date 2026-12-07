@@ -20,6 +20,9 @@
  *
  * 仅依赖 Node.js ≥ 18 的内置能力（fetch / zlib），零第三方依赖。
  * 下载失败时自动回退到系统 curl / wget（遵循 http_proxy / https_proxy 代理环境变量）。
+ * 直连 GitHub 常年不稳：支持镜像前缀（environment.json 的 githubMirror，临时覆盖用
+ * 环境变量 BLOG_GH_MIRROR），下载形如 <镜像>/<原始URL>；fetch 与 curl/wget 均带
+ * 停滞超时（30s 收不到数据即断开重试/兜底），避免弱网下无限挂起。
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -56,11 +59,17 @@ const HUGO_VERSION = CFG.hugo;
 const HUGO_EXTENDED = Boolean(CFG.hugoExtended);
 const SASS_VERSION = CFG.dartSass;
 
-const HUGO_RELEASE = `https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}`;
-const SASS_RELEASE = `https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}`;
+// GitHub 镜像前缀：environment.json 的 githubMirror（无尾斜杠域名），环境变量 BLOG_GH_MIRROR 优先；
+// 留空则直连。下载与 checksums 校验文件同走镜像。
+const GH_MIRROR = String(process.env.BLOG_GH_MIRROR || CFG.githubMirror || "").replace(/\/+$/, "");
+const withMirror = (url) => (GH_MIRROR ? `${GH_MIRROR}/${url}` : url);
+
+const HUGO_RELEASE = withMirror(`https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}`);
+const SASS_RELEASE = withMirror(`https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}`);
 
 const REPORT_STEP = 8 * 1024 * 1024; // 下载进度每 8 MiB 打一行
 const RETRY_DELAYS_MS = [2000, 5000];
+const STALL_TIMEOUT_MS = 30_000; // 连续 30s 无数据即视为链路停滞，断开重试（直连被黑洞/弱网场景不再无限等待）
 
 const log = (...m) => console.log(...m);
 const warn = (...m) => console.warn(...m);
@@ -99,8 +108,18 @@ function sha256File(file) {
 async function downloadViaFetch(url, dest) {
   let lastErr;
   for (let attempt = 1; attempt <= RETRY_DELAYS_MS.length + 1; attempt++) {
+    const ac = new AbortController();
+    let stallTimer;
+    const touch = () => {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(
+        () => ac.abort(new Error(`${STALL_TIMEOUT_MS / 1000}s 未收到数据，判定链路停滞`)),
+        STALL_TIMEOUT_MS,
+      );
+    };
     try {
-      const res = await fetch(url, { redirect: "follow" });
+      touch();
+      const res = await fetch(url, { redirect: "follow", signal: ac.signal });
       if (!res.ok) {
         const noRetry = res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429;
         const err = new Error(`HTTP ${res.status} ${res.statusText}`);
@@ -112,6 +131,7 @@ async function downloadViaFetch(url, dest) {
       let nextReport = 0;
       const counter = new Transform({
         transform(chunk, _enc, cb) {
+          touch(); // 每收到数据即重置停滞计时
           seen += chunk.length;
           if (total >= REPORT_STEP && seen >= nextReport) {
             log(`  已下载 ${fmtMiB(seen)} / ${fmtMiB(total)}`);
@@ -129,6 +149,8 @@ async function downloadViaFetch(url, dest) {
       if (e?.noRetry || attempt > RETRY_DELAYS_MS.length) break;
       log(`  下载出错（${e.message}），${RETRY_DELAYS_MS[attempt - 1] / 1000}s 后重试`);
       await sleep(RETRY_DELAYS_MS[attempt - 1]);
+    } finally {
+      clearTimeout(stallTimer);
     }
   }
   throw lastErr;
@@ -146,10 +168,26 @@ function findFallbackDownloader() {
 }
 
 function downloadViaFallback(downloader, url, dest) {
+  // curl/wget 同样带停滞保护：--speed-limit/--speed-time 与 --read-timeout 使低速/停滞链路及时报错退出
   const args =
     downloader === "wget"
-      ? ["-q", "--tries=3", "--timeout=30", "-O", dest, url]
-      : ["-fsSL", "--retry", "3", "--retry-delay", "2", "--connect-timeout", "15", "-o", dest, url];
+      ? ["-q", "--tries=3", "--timeout=30", "--read-timeout=30", "-O", dest, url]
+      : [
+          "-fsSL",
+          "--retry",
+          "3",
+          "--retry-delay",
+          "2",
+          "--connect-timeout",
+          "15",
+          "--speed-limit",
+          "1024",
+          "--speed-time",
+          "30",
+          "-o",
+          dest,
+          url,
+        ];
   const r = spawnSync(downloader, args, { stdio: "inherit", timeout: 600_000, windowsHide: true });
   if (r.error) throw new Error(`${downloader} 无法执行：${r.error.message}`);
   if (r.status !== 0 || !existsSync(dest)) {
@@ -588,6 +626,7 @@ async function main() {
   const plan = buildPlan();
   mkdirSync(ENV_DIR, { recursive: true });
   log(`环境初始化：${plan.osName}-${plan.goArch} → ${ENV_DIR}`);
+  if (GH_MIRROR) log(`GitHub 下载镜像：${GH_MIRROR}（临时直连/换镜像：设环境变量 BLOG_GH_MIRROR）`);
 
   log("交叉校验：FixIt 主题版本 / node 版本要求");
   checkThemeVersion();
