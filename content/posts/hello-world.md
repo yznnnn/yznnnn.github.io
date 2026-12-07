@@ -6,6 +6,9 @@ tags:
   - FixIt
 categories:
   - 演示
+# 合集：左侧栏合集列表按键归类文章，见 params.toml 的 collection_list
+collections:
+  - 演示
 # 更多 front matter：https://fixit.lruihao.cn/zh-cn/docs/content-management/front-matter/
 ---
 
