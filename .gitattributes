@@ -1,2 +1,6 @@
 config/**/*.toml linguist-detectable
 content/**/*.md linguist-detectable
+
+# FixIt 主题整树入库：不计入语言统计；禁止行尾转换（按字节原样存取，避免跨平台 churn）
+themes/FixIt/** linguist-vendored
+themes/FixIt/** -text

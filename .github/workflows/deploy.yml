@@ -31,7 +31,7 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v7
         with:
-          submodules: true # Fetch Hugo themes (true OR recursive)
+          # 主题已整树入库，无需拉取子模块
           fetch-depth: 0 # Fetch all history for .GitInfo and .Lastmod
       - name: Setup Hugo
         # 版本锁定：与本地 .environment 的 Hugo 版本保持一致，禁止 latest

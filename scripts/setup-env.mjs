@@ -10,7 +10,8 @@
  *   1. 按当前平台下载锁定版本的标准版 Hugo 与 Dart Sass，解压到 .environment/
  *      （Hugo 下载后用官方 checksums.txt 做 SHA256 校验；Dart Sass 无官方校验文件，
  *       打印 SHA256 供人工比对）
- *   2. git submodule update --init --recursive 拉取 FixIt 主题
+ *   2. 若存在 .gitmodules，执行 git submodule update --init --recursive
+ *      （FixIt 主题已整树入库，当前仓库无子模块，此步自动跳过）
  *
  * 仅依赖 Node.js ≥ 18 的内置能力（fetch / zlib），零第三方依赖。
  * 下载失败时自动回退到系统 curl / wget（遵循 http_proxy / https_proxy 代理环境变量）。
@@ -469,10 +470,15 @@ async function pullComponent({ asset, baseUrl, verify, install }) {
 }
 
 function updateSubmodules() {
+  if (!existsSync(path.join(ROOT, ".gitmodules"))) {
+    log("  无 .gitmodules（主题已随仓库分发），跳过");
+    return;
+  }
   if (!existsSync(path.join(ROOT, ".git"))) {
     warn("  ⚠ 未找到 .git，跳过子模块拉取（请先 git clone 本仓库）");
     return;
   }
+  log("  git submodule update --init --recursive");
   const r = spawnSync("git", ["submodule", "update", "--init", "--recursive"], {
     stdio: "inherit",
     cwd: ROOT,
@@ -519,7 +525,7 @@ async function main() {
     });
   }
 
-  log("[3/3] 主题子模块（themes/FixIt）");
+  log("[3/3] 主题子模块（存在 .gitmodules 时拉取）");
   updateSubmodules();
 
   const hugoV = toolVersion(path.join(ENV_DIR, plan.hugoBin), ["version"], false)?.split("\n")[0] ?? "未知";
