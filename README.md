@@ -4,12 +4,12 @@
 
 ## 版本锁定
 
-| 组件 | 版本 | 锁定方式 |
-|------|------|---------|
-| Hugo | 0.171.1 | 本地二进制 `.environment/hugo.exe`（不入库） |
-| Dart Sass | 1.99.0 | 本地二进制 `.environment/`（FixIt v1 构建必需） |
-| FixIt 主题 | v1.0.0-rc.5 | git 子模块 `themes/FixIt`，版本随仓库入库 |
-| CI Hugo | 0.171.1 | `.github/workflows/deploy.yml` 中硬编码 |
+| 组件       | 版本        | 锁定方式                                                                               |
+| ---------- | ----------- | -------------------------------------------------------------------------------------- |
+| Hugo       | 0.171.1     | 本地二进制 `.environment/hugo`（Windows 为 `.exe`；`npm run init` 恢复，不入库） |
+| Dart Sass  | 1.99.0      | 本地二进制 `.environment/`（FixIt v1 构建必需，`npm run init` 恢复）               |
+| FixIt 主题 | v1.0.0-rc.5 | git 子模块 `themes/FixIt`，版本随仓库入库                                            |
+| CI Hugo    | 0.171.1     | `.github/workflows/deploy.yml` 中硬编码                                              |
 
 ## 目录结构
 
@@ -30,38 +30,30 @@
 
 ## 快速开始
 
-克隆后需先恢复本地工具链（`.environment` 不入库）：
+要求：Node.js ≥ 18（脚本用其内置 fetch，零第三方依赖）、git。
 
-```powershell
-# Hugo v0.171.1
-curl.exe -sSL -o "$env:TEMP\hugo.zip" "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_windows-amd64.zip"
-Expand-Archive -Force "$env:TEMP\hugo.zip" "$env:TEMP\hugo_out"; New-Item -ItemType Directory -Force .environment
-Copy-Item "$env:TEMP\hugo_out\hugo.exe" .environment\
+克隆后运行一次（Linux / Windows 通用，见 [scripts/setup-env.mjs](scripts/setup-env.mjs)）：
 
-# Dart Sass 1.99.0
-curl.exe -sSL -o "$env:TEMP\sass.zip" "https://github.com/sass/dart-sass/releases/download/1.99.0/dart-sass-1.99.0-windows-x64.zip"
-Expand-Archive -Force "$env:TEMP\sass.zip" "$env:TEMP\sass_out"
-Get-ChildItem "$env:TEMP\sass_out" | Move-Item -Destination .environment -Force
-Remove-Item .environment\dart-sass
+```bash
+npm run init
 ```
 
-拉取主题子模块：
+脚本会自动完成：
 
-```powershell
-git submodule update --init --recursive
-```
+- 按当前平台（Windows / Linux × x64 / arm64）下载锁定版本的 Hugo 0.171.1 与 Dart Sass 1.99.0，解压到 `.environment/`；Hugo 下载后用官方 checksums.txt 做 SHA256 校验，Dart Sass 打印哈希供人工比对
+- 下载优先走 Node 内置 fetch，失败自动回退 curl / wget（遵循 `http_proxy` / `https_proxy` 代理环境变量）
+- 拉取主题子模块（`git submodule update --init --recursive`）
+- 组件版本已正确时自动跳过；`npm run init -- --force` 强制重新下载
 
 日常命令已封装为 npm scripts（通过 [scripts/run.mjs](scripts/run.mjs) 自动使用 `.environment` 锁定的工具链，无需手动设置 PATH）：
 
 ```powershell
+npm run init                # 拉取/恢复 .environment 工具链与主题子模块（--force 强制重下）
 npm run server              # 本地预览 http://localhost:1313
 npm run build               # 生产构建，输出 public/
 npm run new -- posts/xx.md  # 新建文章
 npm run deploy              # 本地构建验证 + git push（双推 Gitea 与 GitHub，触发 CI 发布）
 ```
-
-不经过 npm 的等价原始命令（hugo server -D / hugo --gc --minify / hugo new）需先设置
-`$env:Path = "c:\Users\yzn\project\Blog\.environment;$env:Path"`。
 
 ## 写作
 
@@ -96,11 +88,11 @@ git remote set-url --add --push origin http://10.26.0.6:3000/personal/Blog.git
 ## 升级版本
 
 - **主题**：`git -C themes/FixIt fetch --tags && git -C themes/FixIt checkout <新tag>`，注意阅读 [FixIt release notes](https://github.com/hugo-fixit/FixIt/releases) 中的破坏性变更
-- **Hugo**：替换 `.environment/hugo.exe` 并同步修改 `.github/workflows/deploy.yml` 中的 `hugo-version`
-- **Dart Sass**：替换 `.environment/` 下的 sass 文件（FixIt v1 要求 ≥ 1.99.0）
+- **Hugo**：改 [scripts/setup-env.mjs](scripts/setup-env.mjs) 中的 `HUGO_VERSION`，然后 `npm run init -- --force`，并同步修改 `.github/workflows/deploy.yml` 中的 `hugo-version`
+- **Dart Sass**：改 `SASS_VERSION` 后 `npm run init -- --force`（FixIt v1 要求 ≥ 1.99.0）
 
 ## 上线前待办
 
-- [x] 修改站点标题与作者信息：`config/production/hugo.toml`、`config/production/params.toml`
-- [ ] GitHub 仓库 Pages → Source 选 `GitHub Actions`；首次 `git push origin main`（双推 Gitea + GitHub）
+- [X] 修改站点标题与作者信息：`config/production/hugo.toml`、`config/production/params.toml`
+- [X] GitHub 仓库 Pages → Source 选 `GitHub Actions`；首次 `git push origin main`（双推 Gitea + GitHub）
 - [ ] EdgeOne Pages 关联 GitHub 仓库，验证含 Dart Sass 的构建命令
