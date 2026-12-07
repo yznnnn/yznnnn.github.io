@@ -3,6 +3,25 @@
 // 自定义样式（FixIt v1 规范路径，替代已弃用的 assets/css/_custom.scss）
 // ==============================
 
+@use "core/mixins" as *;
+
+// 正文页宽：配合 config/_default/params.toml 的 page_style = "custom"
+// 断点：md 960–1199 / lg 1200–1439 / xl ≥1440；sm/xs 沿用主题默认（80% / 100%）
+// 行长校准（字号 16px）：md ≈38–45 字/行，lg ≈50–61 字/行，xl 封顶 1280px ≈80 字/行
+// 注意：左侧合集栏为空时，md 档走主题 flex 3:1 布局、width 不生效；栏内有内容后 width 生效
+@include page-style('custom') {
+  @include media('xl') {
+    width: ROUND(68%, 2px);
+    max-width: 1280px;
+  }
+  @include media('lg') {
+    width: ROUND(68%, 2px);
+  }
+  @include media('md') {
+    width: ROUND(62%, 2px);
+  }
+}
+
 // 标题编号：一级标题（h2）不带末尾点，如「1 基础 Markdown」
 // 其余各级保持主题默认（1.1. / 1.1.1.）
 // 本文件在主题全部样式之后加载（highest priority），同特异性规则可覆盖

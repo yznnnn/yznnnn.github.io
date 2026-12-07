@@ -97,7 +97,8 @@ fontawesome = true
 license = '<a rel="license external nofollow noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>'
 # Page style.
 # Available values: ["narrow", "normal", "wide", ...]
-page_style = "normal"
+# 使用 "custom"：宽度在 assets/scss/custom.scss 的 page-style('custom') 块中定义
+page_style = "custom"
 # Auto bookmark support.
 # If true, save the reading progress when closing the page.
 auto_bookmark = false
