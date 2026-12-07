@@ -1,6 +1,6 @@
-# AGENTS.md — 本仓库 AI Agent 工作约定
+## 内容写作纪律
 
-面向在本仓库工作的 AI agent。构建命令、目录结构、工具链版本见 [README.md](README.md)，全局通用规则见用户全局 AGENTS.md（`~/.dsh/AGENTS.md`），此处只记录本仓库特有的工作纪律。
+- **写作时优先使用「写作指南」合集演示的写法**：新文章优先复用 `content/posts/` 中「写作指南」合集（math-formulas、code-blocks、content-containers、images-and-diagrams、echarts-charts、timeline-and-typeit、file-tree-demo、markdown-basics）已演示的语法与 shortcode——如提示用 admonition/Alert、图表用 Mermaid/ECharts、公式与多行环境遵循 math-formulas 的写法，保持全站风格一致；合集未覆盖的能力先补一篇指南文再使用。
 
 ## 临时文件存放纪律
 

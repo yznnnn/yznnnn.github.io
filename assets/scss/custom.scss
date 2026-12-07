@@ -83,10 +83,12 @@ body {
       grid-column: 2;
       grid-row: 1 / span 2;
       justify-self: center; // 页宽被 1280px 上限截断时仍在轨道内居中
-      // 覆盖 page-style 的百分比宽度，让正文填满 col2 轨道（轨道已承载宽度语义）。
+      // 覆盖 page-style 的百分比宽度，让正文恒等于 col2 轨道宽（轨道已承载宽度语义）。
+      // 不能用 auto：justify-self: center 会禁用 stretch，auto 退化为 fit-content，
+      // 纸宽随每篇文章最宽的不可断行内容（代码长行/表格/公式/图表）浮动。
       // 必须 !important：主题 page-style 规则的 :is() 参数含 #comments>.comment，
       // 特异性为 (1,2,0)，ID 级别，普通选择器无法超越
-      width: auto !important;
+      width: 100% !important;
 
       // 悬浮纸张卡片：主题底色 + 直角 + 柔和投影（偏向右下），并给足纸张内边距
       // （覆盖主题 .page 的 padding-inline 0.5rem）
