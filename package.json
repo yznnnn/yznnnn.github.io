@@ -11,7 +11,7 @@
     "new": "node scripts/run.mjs hugo new",
     "build": "node scripts/run.mjs hugo --gc --minify --logLevel info",
     "server": "node scripts/run.mjs hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 -O",
-    "server:proxy": "node scripts/run.mjs hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 --baseURL http://localhost:8080/proxy/1313/ --appendPort=false",
+    "server:proxy": "node scripts/run.mjs hugo server -D --disableFastRender --navigateToChanged --bind 0.0.0.0 --baseURL http://localhost:8080/absproxy/1313/ --appendPort=false",
     "server:production": "npm run server -- --environment production",
     "deploy": "node scripts/run.mjs hugo --gc --minify --noBuildLock --logLevel warn && git push origin main"
   }
