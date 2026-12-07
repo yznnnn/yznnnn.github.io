@@ -7,6 +7,7 @@ on:
       - 'config/**'
       - 'content/**'
       - 'data/**'
+      - 'environment.json'
       - 'static/**'
       - 'themes/**'
   workflow_dispatch:
@@ -33,15 +34,23 @@ jobs:
         with:
           # 主题已整树入库，无需拉取子模块
           fetch-depth: 0 # Fetch all history for .GitInfo and .Lastmod
+      - name: Read locked versions
+        # 版本单一事实源 environment.json（本地 npm run init 与 CI 共用），禁止 latest
+        id: versions
+        run: |
+          echo "hugo=$(jq -r .hugo environment.json)" >> "$GITHUB_OUTPUT"
+          echo "hugoExtended=$(jq -r .hugoExtended environment.json)" >> "$GITHUB_OUTPUT"
+          echo "dartSass=$(jq -r .dartSass environment.json)" >> "$GITHUB_OUTPUT"
       - name: Setup Hugo
-        # 版本锁定：与本地 .environment 的 Hugo 版本保持一致，禁止 latest
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.171.1'
-          extended: false
+          hugo-version: '${{ steps.versions.outputs.hugo }}'
+          extended: ${{ steps.versions.outputs.hugoExtended }}
       - name: Setup Dart Sass
-        # FixIt v1 必需 Dart Sass（>= 1.99.0），本地锁定为 1.99.0
+        # FixIt v1 必需 Dart Sass；版本与本地 environment.json.dartSass 锁定一致
         uses: dw-labs-org/dart-sass-gha@v1
+        with:
+          version: ${{ steps.versions.outputs.dartSass }}
       - name: Hugo build
         run: hugo --gc --minify --logLevel info
       - name: Upload artifact

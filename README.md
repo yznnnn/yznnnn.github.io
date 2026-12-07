@@ -4,18 +4,22 @@
 
 ## 版本锁定
 
-| 组件       | 版本        | 锁定方式                                                                               |
-| ---------- | ----------- | -------------------------------------------------------------------------------------- |
-| Hugo       | 0.171.1     | 本地二进制 `.environment/hugo`（Windows 为 `.exe`；`npm run init` 恢复，不入库） |
-| Dart Sass  | 1.99.0      | 本地二进制 `.environment/`（FixIt v1 构建必需，`npm run init` 恢复）               |
-| FixIt 主题 | v1.0.0-rc.5 | 整树放入 `themes/FixIt`，随仓库入库（构建不依赖 GitHub）                             |
-| CI Hugo    | 0.171.1     | `.github/workflows/deploy.yml` 中硬编码                                              |
+组件版本与仓库地址统一记录在根目录 [environment.json](environment.json)，**升级只改这一个文件**：本地工具链由 `npm run init` 按它下载并校验，CI（[deploy.yml](.github/workflows/deploy.yml)）用 `jq` 读取同一文件，两边自动保持一致。
+
+| 组件            | environment.json 键      | 消费方                                                          |
+| --------------- | ------------------------ | --------------------------------------------------------------- |
+| Hugo            | `hugo` / `hugoExtended`  | `npm run init` 下载校验；CI `peaceiris/actions-hugo`             |
+| Dart Sass       | `dartSass`               | 同上；CI `dart-sass-gha` 亦读取该文件（不再用 latest）           |
+| FixIt 主题      | `fixitTheme`             | 整树入库 `themes/FixIt`；init 核对磁盘版本与记录一致             |
+| Node.js         | `node`                   | package.json `engines` 与其保持一致（init 交叉核对）             |
+| 仓库 / 双推地址 | `repos.publish`          | init 把 GitHub 发布端补进 origin 双推（第一条）；第二条自动取克隆来源（Gitea） |
 
 ## 目录结构
 
 ```text
 ├── .environment/          # 本地工具链（gitignore，不入库）
 ├── .github/workflows/     # GitHub Pages 自动部署
+├── environment.json       # 组件版本与仓库地址的单一事实源（init / CI 共用）
 ├── assets/                # 自定义样式（assets/scss/custom.scss）与脚本
 ├── archetypes/            # 新建文章的模板
 ├── config/
@@ -25,7 +29,7 @@
 ├── content/
 │   ├── authors/           # 作者归档页
 │   └── posts/             # 博文
-└── themes/FixIt/          # 主题（v1.0.0-rc.5 整树入库，勿手动修改）
+└── themes/FixIt/          # 主题整树入库，勿手动修改（版本见 environment.json）
 ```
 
 ## 快速开始
@@ -40,14 +44,16 @@ npm run init
 
 脚本会自动完成：
 
-- 按当前平台（Windows / Linux × x64 / arm64）下载锁定版本的 Hugo 0.171.1 与 Dart Sass 1.99.0，解压到 `.environment/`；Hugo 下载后用官方 checksums.txt 做 SHA256 校验，Dart Sass 打印哈希供人工比对
+- 按 [environment.json](environment.json) 锁定的版本，下载当前平台（Windows / Linux × x64 / arm64）的 Hugo 与 Dart Sass 到 `.environment/`；Hugo 下载后用官方 checksums.txt 做 SHA256 校验，Dart Sass 打印哈希供人工比对
 - 下载优先走 Node 内置 fetch，失败自动回退 curl / wget（遵循 `http_proxy` / `https_proxy` 代理环境变量）
-- 组件版本已正确时自动跳过；`npm run init -- --force` 强制重新下载
+- 交叉核对 themes/FixIt 实际版本与 environment.json 记录、package.json 的 node 要求（不一致仅警告）
+- 按 [environment.json](environment.json) 的 `repos.publish` 自动补齐 origin 双推：GitHub 发布端在前、克隆来源（自建 Gitea）在后（幂等，已符合时跳过）
+- 组件版本已正确时自动跳过下载；`npm run init -- --force` 强制重新下载
 
 日常命令已封装为 npm scripts（通过 [scripts/run.mjs](scripts/run.mjs) 自动使用 `.environment` 锁定的工具链，无需手动设置 PATH）：
 
 ```powershell
-npm run init                # 拉取/恢复 .environment 工具链（--force 强制重下）
+npm run init                # 拉取/恢复 .environment 工具链 + 配置 origin 双推（--force 强制重下）
 npm run server              # 本地预览 http://localhost:1313
 npm run server:proxy        # 容器/远程开发时经 code-server 代理预览（http://localhost:8080/absproxy/1313/）
 npm run build               # 生产构建，输出 public/
@@ -78,26 +84,21 @@ flowchart LR
 - GitHub Pages：推送后由 `.github/workflows/deploy.yml` 自动构建发布
 - EdgeOne Pages（腾讯云）：关联 GitHub 仓库自动构建，构建命令需含 Dart Sass 安装与 baseURL 覆盖，如 `npm i -g sass && hugo --minify --baseURL https://你的访问域名`
 
-换机器克隆后需重新配置双推送地址（`.git/config` 不入库）：
-
-```powershell
-git remote set-url --add --push origin https://github.com/yznnnn/Blog.git
-git remote set-url --add --push origin http://10.26.0.6:3000/personal/Blog.git
-```
+换机器克隆后无需手动配置双推：Gitea 经 VNT 虚拟局域网可达，加入组网后直接克隆，`npm run init` 会把 [environment.json](environment.json) 的 `repos.publish`（GitHub 发布端）补进 origin 的 push 地址，第二条自动取克隆来源（自建 Gitea，事实源）；`.git/config` 不入库，每次克隆后跑一次 init 即可。若临时从 GitHub 克隆，双推只剩发布端，init 会提示如何补回 Gitea。
 
 ## 升级版本
 
-- **主题**：整树替换后提交一次 commit，例如：
+- **Hugo / Dart Sass**：改 [environment.json](environment.json) 中对应版本号，然后 `npm run init -- --force` 重新下载（Hugo 经官方 checksums.txt 校验）；CI 读取同一文件自动跟随，无需改 workflow（FixIt v1 要求 Dart Sass ≥ 1.99.0）
+- **主题**：整树替换后提交一次 commit，并把 environment.json 的 `fixitTheme` 改为新 tag，例如：
 
   ```bash
   git clone --depth 1 --branch <新tag> https://github.com/hugo-fixit/FixIt.git /tmp/FixIt-new
   rm -rf themes/FixIt && cp -a /tmp/FixIt-new themes/FixIt && rm -rf themes/FixIt/.git
-  git add -A themes/FixIt && git commit -m "chore: bump FixIt to <新tag>"
+  # 同步修改 environment.json 的 fixitTheme
+  git add -A themes/FixIt environment.json && git commit -m "chore: bump FixIt to <新tag>"
   ```
 
   升级前注意阅读 [FixIt release notes](https://github.com/hugo-fixit/FixIt/releases) 中的破坏性变更
-- **Hugo**：改 [scripts/setup-env.mjs](scripts/setup-env.mjs) 中的 `HUGO_VERSION`，然后 `npm run init -- --force`，并同步修改 `.github/workflows/deploy.yml` 中的 `hugo-version`
-- **Dart Sass**：改 `SASS_VERSION` 后 `npm run init -- --force`（FixIt v1 要求 ≥ 1.99.0）
 
 ## 上线前待办
 

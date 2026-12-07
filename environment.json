@@ -1,0 +1,12 @@
+{
+  "$comment": "环境组件版本与仓库地址的单一事实源。升级组件：只改本文件 → npm run init -- --force（重新下载并校验工具链）；CI（.github/workflows/deploy.yml）与 npm scripts 均从本文件读取，README 不另记版本号。",
+  "hugo": "0.171.1",
+  "hugoExtended": false,
+  "dartSass": "1.99.0",
+  "fixitTheme": "v1.0.0-rc.5",
+  "node": ">=18",
+  "repos": {
+    "$comment": "publish=发布端（GitHub Pages）：双推第一条；双推第二条自动取当前 origin 拉取地址（即克隆来源，自建 Gitea 事实源），无需在此重复登记。npm run init 按此配置 origin 双推（幂等，已符合时跳过）。",
+    "publish": "https://github.com/yznnnn/Blog.git"
+  }
+}

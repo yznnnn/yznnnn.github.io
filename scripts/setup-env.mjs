@@ -7,11 +7,16 @@
  *   npm run init -- --force   # 强制重新下载 Hugo 与 Dart Sass
  *
  * 行为：
- *   1. 按当前平台下载锁定版本的标准版 Hugo 与 Dart Sass，解压到 .environment/
+ *   1. 按 environment.json 锁定的版本，按当前平台下载 Hugo 与 Dart Sass，解压到 .environment/
  *      （Hugo 下载后用官方 checksums.txt 做 SHA256 校验；Dart Sass 无官方校验文件，
  *       打印 SHA256 供人工比对）
  *   2. 若存在 .gitmodules，执行 git submodule update --init --recursive
  *      （FixIt 主题已整树入库，当前仓库无子模块，此步自动跳过）
+ *   3. 把 environment.json 的 repos.publish（发布端）补进 origin 双推，第二条取克隆来源
+ *      （幂等，已符合时跳过）
+ *
+ * 版本单一事实源是仓库根目录的 environment.json（Hugo / Dart Sass / FixIt / node / 仓库地址）；
+ * 本脚本同时把磁盘上的 FixIt 版本、package.json 的 node engines 与其交叉核对（不一致仅警告）。
  *
  * 仅依赖 Node.js ≥ 18 的内置能力（fetch / zlib），零第三方依赖。
  * 下载失败时自动回退到系统 curl / wget（遵循 http_proxy / https_proxy 代理环境变量）。
@@ -39,15 +44,20 @@ import { pipeline } from "node:stream/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync, inflateRawSync } from "node:zlib";
 
-// ── 版本锁定（升级时只改这两行，然后 npm run init -- --force）───────────────
-const HUGO_VERSION = "0.171.1";
-const SASS_VERSION = "1.99.0";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ENV_DIR = path.join(ROOT, ".environment");
+
+// ── 版本锁定：单一事实源 environment.json（升级时只改该文件，然后 npm run init -- --force）
+const CFG = JSON.parse(readFileSync(path.join(ROOT, "environment.json"), "utf8"));
+for (const key of ["hugo", "dartSass"]) {
+  if (!CFG[key]) throw new Error(`environment.json 缺少 ${key}，无法确定锁定版本`);
+}
+const HUGO_VERSION = CFG.hugo;
+const HUGO_EXTENDED = Boolean(CFG.hugoExtended);
+const SASS_VERSION = CFG.dartSass;
 
 const HUGO_RELEASE = `https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}`;
 const SASS_RELEASE = `https://github.com/sass/dart-sass/releases/download/${SASS_VERSION}`;
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ENV_DIR = path.join(ROOT, ".environment");
 
 const REPORT_STEP = 8 * 1024 * 1024; // 下载进度每 8 MiB 打一行
 const RETRY_DELAYS_MS = [2000, 5000];
@@ -74,7 +84,7 @@ function buildPlan() {
     win,
     osName,
     goArch,
-    hugoAsset: `hugo_${HUGO_VERSION}_${osName}-${goArch}.${ext}`,
+    hugoAsset: `hugo_${HUGO_EXTENDED ? "hugo_extended_" : ""}${HUGO_VERSION}_${osName}-${goArch}.${ext}`,
     sassAsset: `dart-sass-${SASS_VERSION}-${osName}-${sassArch}.${ext}`,
     hugoBin: win ? "hugo.exe" : "hugo",
     sassBin: win ? "sass.bat" : "sass",
@@ -177,7 +187,9 @@ async function fetchText(url) {
 async function verifyHugoChecksum(assetName, archiveSha) {
   let text;
   try {
-    text = await fetchText(`${HUGO_RELEASE}/hugo_${HUGO_VERSION}_checksums.txt`);
+    text = await fetchText(
+      `${HUGO_RELEASE}/${HUGO_EXTENDED ? "hugo_extended_" : ""}hugo_${HUGO_VERSION}_checksums.txt`,
+    );
   } catch (e) {
     warn(`  ⚠ 获取官方 checksums.txt 失败（${e.message}），跳过自动校验`);
     return;
@@ -487,6 +499,85 @@ function updateSubmodules() {
   if (r.status !== 0) throw new Error(`git submodule 更新失败（exit ${r.status ?? "signal"}）`);
 }
 
+// ── environment.json 与仓库现状的交叉校验（不一致仅警告，不阻断初始化）──────
+function checkThemeVersion() {
+  if (!CFG.fixitTheme) return;
+  const pkgFile = path.join(ROOT, "themes", "FixIt", "package.json");
+  if (!existsSync(pkgFile)) {
+    warn("  ⚠ 未找到 themes/FixIt/package.json，跳过主题版本核对");
+    return;
+  }
+  const actual = String(JSON.parse(readFileSync(pkgFile, "utf8")).version ?? "");
+  const expect = String(CFG.fixitTheme).replace(/^v/, "");
+  if (actual && actual !== expect) {
+    warn(`  ⚠ 主题版本不一致：themes/FixIt 实际 ${actual}，environment.json 记录 ${CFG.fixitTheme}，请对齐其一`);
+  } else {
+    log(`  ✓ FixIt 主题版本一致（${CFG.fixitTheme}）`);
+  }
+}
+
+function checkNodeEngine() {
+  if (!CFG.node) return;
+  const pkgFile = path.join(ROOT, "package.json");
+  if (!existsSync(pkgFile)) return;
+  const declared = JSON.parse(readFileSync(pkgFile, "utf8"))?.engines?.node;
+  if (declared !== CFG.node) {
+    warn(`  ⚠ node 版本要求不一致：package.json engines=${declared ?? "未设置"}，environment.json=${CFG.node}，请对齐`);
+  } else {
+    log(`  ✓ node 版本要求一致（${CFG.node}）`);
+  }
+}
+
+// ── 仓库远程地址：把 environment.json.repos.publish 补进 origin 双推（幂等）──
+// 双推第二条不进配置文件：自动取当前 origin 拉取地址（即克隆来源，自建 Gitea 事实源）。
+export function applyRemotes() {
+  const publish = CFG.repos?.publish;
+  if (!publish) {
+    log("  environment.json 未配置 repos.publish，跳过");
+    return;
+  }
+  if (!existsSync(path.join(ROOT, ".git"))) {
+    warn("  ⚠ 未找到 .git，跳过远程配置");
+    return;
+  }
+  const git = (...args) => spawnSync("git", args, { cwd: ROOT, encoding: "utf8", windowsHide: true });
+  const out = (r) => String(r.stdout ?? "").trim();
+  const fail = (r, what) => {
+    if (r.status !== 0) throw new Error(`${what} 失败（exit ${r.status ?? "signal"}）：${String(r.stderr ?? "").trim()}`);
+  };
+  if (git("remote", "get-url", "origin").status !== 0) {
+    warn("  ⚠ 未找到 origin 远端，跳过（请先 git clone 本仓库，或 git remote add origin <自建 Gitea 地址>）");
+    return;
+  }
+
+  // 双推顺序：publish（GitHub，发布端）在前，克隆来源（Gitea 事实源）在后；二者相同则只留发布端
+  const fetchUrl = out(git("remote", "get-url", "origin"));
+  const wantPush = fetchUrl === publish ? [publish] : [publish, fetchUrl];
+  // get-url --push 在未配置 pushurl 时会回退打印拉取地址，故用 config 精确判断
+  const curPush = out(git("config", "--get-all", "remote.origin.pushurl")).split("\n").filter(Boolean);
+  if (wantPush.length === curPush.length && wantPush.every((u, i) => curPush[i] === u)) {
+    log(`  双推地址已符合配置，跳过（${wantPush.join(" → ")}）`);
+    warnGiteaMissingFromPush(fetchUrl, publish);
+    return;
+  }
+  for (const u of curPush) {
+    fail(git("remote", "set-url", "--delete", "--push", "origin", u), `删除旧 push 地址 ${u}`);
+  }
+  fail(git("remote", "set-url", "--push", "origin", wantPush[0]), `设置 push 地址 ${wantPush[0]}`);
+  for (const u of wantPush.slice(1)) {
+    fail(git("remote", "set-url", "--add", "--push", "origin", u), `追加 push 地址 ${u}`);
+  }
+  log(`  双推地址已按配置重建：${wantPush.join(" → ")}`);
+  warnGiteaMissingFromPush(fetchUrl, publish);
+}
+
+// 从发布端克隆时双推退化为单推，Gitea 事实源不会更新：提示补齐方式，不擅自猜测地址
+function warnGiteaMissingFromPush(fetchUrl, publish) {
+  if (fetchUrl !== publish) return;
+  warn("  ⚠ 当前克隆来自发布端（GitHub），双推不会更新自建 Gitea 事实源");
+  warn("  （如需补齐：git remote set-url --add --push origin <自建 Gitea 地址>）");
+}
+
 // ── 主流程 ──────────────────────────────────────────────────────────────────
 async function main() {
   if (typeof fetch !== "function") {
@@ -497,7 +588,11 @@ async function main() {
   mkdirSync(ENV_DIR, { recursive: true });
   log(`环境初始化：${plan.osName}-${plan.goArch} → ${ENV_DIR}`);
 
-  log(`[1/3] Hugo v${HUGO_VERSION}（标准版，与 CI 一致）`);
+  log("交叉校验：FixIt 主题版本 / node 版本要求");
+  checkThemeVersion();
+  checkNodeEngine();
+
+  log(`[1/4] Hugo v${HUGO_VERSION}（${HUGO_EXTENDED ? "extended" : "标准版"}，与 CI 一致）`);
   const hugo = isHugoReady(plan);
   if (hugo.ok && !force) {
     log(`  已就绪，跳过（${hugo.version}）`);
@@ -511,7 +606,7 @@ async function main() {
     });
   }
 
-  log(`[2/3] Dart Sass v${SASS_VERSION}`);
+  log(`[2/4] Dart Sass v${SASS_VERSION}`);
   const sass = isSassReady(plan);
   if (sass.ok && !force) {
     log(`  已就绪，跳过（${sass.version}）`);
@@ -525,8 +620,11 @@ async function main() {
     });
   }
 
-  log("[3/3] 主题子模块（存在 .gitmodules 时拉取）");
+  log("[3/4] 主题子模块（存在 .gitmodules 时拉取）");
   updateSubmodules();
+
+  log("[4/4] 仓库远程地址（按 environment.json.repos 配置 origin 双推，幂等）");
+  applyRemotes();
 
   const hugoV = toolVersion(path.join(ENV_DIR, plan.hugoBin), ["version"], false)?.split("\n")[0] ?? "未知";
   const sassV = toolVersion(path.join(ENV_DIR, plan.sassBin), ["--version"], plan.win) ?? "未知";
