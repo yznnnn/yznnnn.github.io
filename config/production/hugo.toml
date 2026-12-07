@@ -4,8 +4,8 @@
 
 # 站点标题
 title = "yznnnn 的博客"
-# 站点根地址：GitHub Pages 项目页（仓库名需为 Blog，否则同步修改此地址；
+# 站点根地址：GitHub Pages 用户主站（仓库名为 yznnnn.github.io，站点部署在域名根路径；
 # 若以后绑定自定义域名或部署到 EdgeOne，需在此处或构建命令中用 --baseURL 覆盖）
-baseURL = "https://yznnnn.github.io/Blog/"
+baseURL = "https://yznnnn.github.io/"
 # 主题（版本由 git 子模块锁定，见 .gitmodules）
 theme = ["FixIt"]

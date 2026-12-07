@@ -7,6 +7,6 @@
   "node": ">=18",
   "repos": {
     "$comment": "origin=克隆来源（自建 Gitea，事实源）：日常 pull/push 只走它，不配双推；publish=GitHub 发布端，npm run init 幂等配置为独立 remote github（已存在则不动）。发布用 npm run deploy：构建 → 推 origin（备份先落事实源）→ 推 github（触发 CI）。",
-    "publish": "https://github.com/yznnnn/Blog.git"
+    "publish": "https://github.com/yznnnn/yznnnn.github.io.git"
   }
 }
