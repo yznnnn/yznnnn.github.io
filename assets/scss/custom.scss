@@ -138,19 +138,72 @@ $paper-shadow: (
 
 // 贡献热力图：主题把空格子定义为「主题底色加暗 6%」（编译期固定 ≈ #f0f0f0），
 // 在全站统一的灰画布上比画布还浅，格子边界消失——
-// 给整个图块铺一张与正文同款的白纸卡片（直角 + 纸张投影），恢复「白底衬灰格」的原生对比
+// 给整个图块铺一张与正文同款的白纸卡片（直角 + 纸张投影），恢复「白底衬灰格」的原生对比；
+// 内边距与首页文章卡片同档 2rem，同为纸张卡片保持一致
 .contribution-graph {
   background-color: fi-var(global-background-color);
-  padding: 1.5rem;
+  padding: 2rem;
   @include box-shadow(always, $paper-shadow);
 }
 
-// 首页资料区（非 fullscreen）：主题默认 padding 4rem 0，加上热力图卡片自身的 1.5rem
-// 内边距，头像与文章列表之间的纵向留白过大，第一屏信息密度低。
-// 收紧为 2rem：热力图卡片与文章列表保持一拍的呼吸感，同时让文章更早进入首屏。
-// （fullscreen = false 已在 config/_default/params.toml [home.profile] 配置）
+// 首页资料区（非 fullscreen）：主题默认 padding 4rem 0，纵向留白过大，第一屏信息密度低。
+// 上下拆分：顶部保留 2rem；底部收紧为 1rem——与文章卡片之间的 gap（.home-posts
+// gap: 1rem）同值，看板下缘到首行文章卡片的间隙与卡片间距一致；看板自身的下外距
+// 归零（覆盖 partial 写死的 unocss my-4），间隙统一由 profile 的 padding 提供，
+// 不依赖工具类取值。（fullscreen = false 已在 config/_default/params.toml 配置）
 .home.posts .home-profile {
-  padding: 2rem 0;
+  padding-block-start: 2rem;
+  padding-block-end: 1rem;
+
+  .contribution-graph {
+    margin-block: 1rem 0;
+  }
+}
+
+// 首页文章卡片纸张化：与文章页正文纸张统一为同一套表面——
+// 主题默认首页卡片是「浅色浮卡 + 1px 边框 + 圆角」，与纸张风格（纯纸面、直角、
+// 无边框、悬浮投影）不一致。底色取 global-background-color（比画布亮一档，
+// 「纸浮于画布」），直角 + $paper-shadow；内边距取中间档 2rem：比右栏窄卡
+// （1.5rem）略宽、弱化档位感，保留纸张呼吸感——列表卡片不照搬正文纸张的
+// 3rem/4rem 整页版心比例（下重上轻只属于完整文章页，卡片四边均匀即可）。
+// 悬停反馈由主题的边框变色改为纸张抬升：轻浮起 + 投影加深一档，
+// 延续「纸片悬浮于画布」的隐喻
+$paper-shadow-hover: (
+  3px 5px 10px light-dark(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.35)),
+  14px 20px 40px light-dark(rgba(0, 0, 0, 0.13), rgba(0, 0, 0, 0.5)),
+  inset 0 1px 0 light-dark(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.05))
+);
+
+.home.posts .home-posts .summary {
+  background-color: fi-var(global-background-color);
+  border: none;
+  border-radius: 0;
+  padding: 2rem;
+  @include box-shadow(always, $paper-shadow);
+  transition: box-shadow 0.3s fi-var(bezier), translate 0.3s fi-var(bezier);
+
+  &:hover {
+    translate: 0 -2px;
+    @include box-shadow(always, $paper-shadow-hover);
+  }
+
+  // 单列布局封面图通栏出血：负外边距与卡片内边距同值（图贴满纸张上缘与左右缘），
+  // 底部留 2rem 间距承接标题；主题给 .featured-image-preview 的圆角一并去除
+  .summary-media {
+    margin: -2rem -2rem 2rem;
+  }
+
+  .featured-image-preview {
+    border-radius: 0;
+  }
+}
+
+// xl 双列卡片（columns = 2）：主题给横排卡片的图块单独设了圆角，选择器特异性更高，
+// 需同构选择器覆盖，图块直角与整卡纸面保持一致
+@include media('xl') {
+  .home.posts[data-posts-columns='2'] .home-posts:has(.summary-body) .summary .summary-media {
+    border-radius: 0;
+  }
 }
 
 // 贡献热力图配色：主题默认向单一色混合（level 越高颜色越深，单色蓝），
