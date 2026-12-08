@@ -129,18 +129,30 @@ async function downloadViaFetch(url, dest) {
       const total = Number(res.headers.get("content-length") || 0);
       let seen = 0;
       let nextReport = 0;
+      let lastDraw = 0;
+      let barDrawn = false;
       const counter = new Transform({
         transform(chunk, _enc, cb) {
           touch(); // 每收到数据即重置停滞计时
           seen += chunk.length;
-          if (total >= REPORT_STEP && seen >= nextReport) {
+          if (isTTY) {
+            if (Date.now() - lastDraw > 200) {
+              lastDraw = Date.now();
+              barDrawn = true;
+              process.stderr.write(`\r${progressLine(seen, total)}\x1b[K`);
+            }
+          } else if (total >= REPORT_STEP && seen >= nextReport) {
             log(`  已下载 ${fmtMiB(seen)} / ${fmtMiB(total)}`);
             nextReport = seen + REPORT_STEP;
           }
           cb(null, chunk);
         },
       });
-      await pipeline(Readable.fromWeb(res.body), counter, createWriteStream(dest));
+      try {
+        await pipeline(Readable.fromWeb(res.body), counter, createWriteStream(dest));
+      } finally {
+        if (barDrawn) process.stderr.write(`\r${progressLine(seen, total)}\x1b[K\n`);
+      }
       if (total && seen !== total) throw new Error(`下载不完整：${seen} / ${total} 字节`);
       return;
     } catch (e) {
@@ -245,6 +257,18 @@ async function verifyHugoChecksum(assetName, archiveSha) {
 }
 
 const fmtMiB = (n) => `${(n / 1048576).toFixed(1)} MiB`;
+
+// 进度条渲染：TTY 下用 \r 原地刷新，非 TTY（CI 日志）退化为按 REPORT_STEP 分行打印
+const PROGRESS_WIDTH = 24;
+const isTTY = Boolean(process.stderr.isTTY);
+function progressLine(seen, total) {
+  const part = `${fmtMiB(seen)}${total ? ` / ${fmtMiB(total)}` : ""}`;
+  if (!total) return `  已下载 ${part}`;
+  const ratio = Math.min(seen / total, 1);
+  const filled = Math.round(ratio * PROGRESS_WIDTH);
+  const bar = "█".repeat(filled) + "░".repeat(PROGRESS_WIDTH - filled);
+  return `  [${bar}] ${part}（${Math.round(ratio * 100)}%）`;
+}
 
 // ── 归档解压（纯 Node 实现，避免依赖平台上的 tar / Expand-Archive）──────────
 // 条目路径安全检查：拒绝绝对路径与越界（zip-slip）
