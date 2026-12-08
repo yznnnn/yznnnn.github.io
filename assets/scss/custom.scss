@@ -84,6 +84,12 @@
   }
 }
 
+// 正文一级标题（h1/h2，文章章节顶层）去掉主题默认的下划横线
+.single .content > h1,
+.single .content > h2 {
+  border-bottom: none;
+}
+
 // 标题编号：一级标题（h2）不带末尾点，如「1 基础 Markdown」
 // 其余各级保持主题默认（1.1. / 1.1.1.）
 // 本文件在主题全部样式之后加载（highest priority），同特异性规则可覆盖
