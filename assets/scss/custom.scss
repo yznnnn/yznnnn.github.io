@@ -413,3 +413,55 @@ footer .footer-legal::after {
     // 顶缝沿用 md 块的固定 1.5rem，不再按 lg 比例覆盖
   }
 }
+
+// ===== 顶栏文章标题 =====
+// 文章向下滚动、标题 h1 滚出视口后，顶栏左侧头像旁淡入当前文章标题（custom.js 挂载），
+// 填补顶栏左侧留白并随时提示当前阅读位置；点击平滑回到文章顶部。
+// 挂载点为 .header-title（桌面/移动共用），站点标题文字本就被上方规则隐藏，
+// 这里只有头像 + 文章标题，滚回顶部标题可见时自动淡出。
+.header-title {
+  // 主题默认 min-width: max-content 会撑开顶栏，文章标题需要收缩省略，改为可收缩
+  min-width: 0;
+  // 主题默认 align-items: flex-end（为「标题 + 底部副标题」两行设计，本站未启用副标题），
+  // 头像会被压到容器下缘而文章标题居中，视觉上高低不齐——改为整列垂直居中
+  align-items: center;
+}
+
+.header-title .header-page-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  // 光学居中：字号取 1.5rem，字形上下边缘略小于头像（32px）上下边缘——
+  // 几何居中在视觉上反而显得偏（墨迹与边界贴得不对称），文字略小于图标才有居中感；
+  // 行盒仍为 32px 与头像盒重合，缩小字号只是让墨迹四周留白对称增大
+  font-size: 1.5rem;
+  // 行高锁定为 logo 高度（32px）：文字行盒与头像盒完全等高等位，
+  // flex 居中后二者盒模型重合，不依赖字体的升降部度量（雅黑/文楷度量不同，
+  // 125% 等非整数缩放下易产生半像素漂移）
+  line-height: 2rem;
+  font-weight: bold;
+  color: fi-var(global-font-color);
+  text-decoration: none;
+  // 默认隐藏（标题 h1 在视口内），滚出视口后加 .is-active 淡入；
+  // visibility 随 opacity 离散过渡：淡出结束后才置 hidden，淡入立即置 visible
+  opacity: 0;
+  visibility: hidden;
+  translate: -0.25rem 0;
+  transition: opacity 0.3s ease, translate 0.3s ease, visibility 0.3s ease;
+
+  &:hover {
+    color: fi-var(single-link-color);
+  }
+
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+  }
+}
+
+// 移动端顶栏更窄，标题字号收一档（max-width 80% 约束由主题提供，超长自动省略）
+#header-mobile .header-page-title {
+  font-size: 1.2rem;
+}

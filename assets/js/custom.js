@@ -14,11 +14,46 @@ class FixItBlog {
   }
 
   /**
+   * 顶栏文章标题：文章页标题滚出视口后，在顶栏左侧（logo 旁）淡入当前文章标题，
+   * 点击回到文章顶部。桌面 sticky 顶栏常驻显示；移动端 auto 顶栏上滑时显示。
+   * @returns {FixItBlog}
+   */
+  headerPageTitle() {
+    const $title = document.querySelector('article.page.single .single-title');
+    if (!$title) return this;
+
+    const toggleClass = 'is-active';
+    const $mounted = [];
+    document.querySelectorAll('.header-title').forEach(($container) => {
+      if ($container.querySelector('.header-page-title')) return; // 防重复挂载
+      const $link = document.createElement('a');
+      $link.className = 'header-page-title';
+      $link.href = '#';
+      $link.textContent = $title.textContent.trim();
+      $link.title = $link.textContent;
+      $link.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      $container.appendChild($link);
+      $mounted.push($link);
+    });
+    if (!$mounted.length) return this;
+
+    // 标题仍在视口内 → 隐藏；滚出视口 → 显示
+    new IntersectionObserver(([entry]) => {
+      $mounted.forEach(($el) => $el.classList.toggle(toggleClass, !entry.isIntersecting));
+    }).observe($title);
+    return this;
+  }
+
+  /**
    * initialize
    * @returns {FixItBlog}
    */
   init() {
     this.hello();
+    this.headerPageTitle();
     return this;
   }
 }
