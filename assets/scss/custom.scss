@@ -38,6 +38,52 @@
   border-radius: 50%;
 }
 
+// 三线表：仅保留顶线、表头下线、底线三条横线（学术排版惯例）。
+// 覆盖主题默认的卡片式表格（.table-wrapper 外框/圆角/斑马纹/竖线/悬停变色），
+// 背景透出正文纸张色；border-collapse: collapse 让表格级粗线与单元格线合并。
+// 本文件在主题全部样式之后加载（highest priority），同特异性规则可覆盖。
+// 全站生效：正文、首页、归档页中所有 .table-wrapper 包裹的 Markdown 表格。
+.table-wrapper {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+
+  > table {
+    background: transparent;
+    border-collapse: collapse;
+    // 顶线 / 底线：粗线（三线表的两条外框线）
+    border-block-start: 2px solid fi-var(table-border-color);
+    border-block-end: 2px solid fi-var(table-border-color);
+
+    thead {
+      background: transparent;
+    }
+
+    tbody {
+      tr:nth-child(odd),
+      tr:hover {
+        background: transparent;
+      }
+    }
+
+    th,
+    td {
+      padding: 0.45rem 1rem;
+      border: none;
+    }
+
+    // 表头下线：细线
+    thead th {
+      border-block-end: 1px solid fi-var(table-border-color);
+    }
+
+    > caption {
+      border-bottom: none;
+      border-radius: 0;
+    }
+  }
+}
+
 // 标题编号：一级标题（h2）不带末尾点，如「1 基础 Markdown」
 // 其余各级保持主题默认（1.1. / 1.1.1.）
 // 本文件在主题全部样式之后加载（highest priority），同特异性规则可覆盖
