@@ -3,7 +3,10 @@
    使暗色代码块使用 Dracula 语法配色。仅保留颜色类；
    .bg / .chroma 的 background-color:#282a36 已移除——代码块底色由主题组件的
    fi-var(code-block-background-color)（config 设为 #21222c，Dracula layer-1）控制；
-   .hl 的背景也移除，保留主题 fi-var(code-highlight-color) 版本（#44475a66 + 两侧延伸投影）。 */
+   .hl 的背景也移除，保留主题 fi-var(code-highlight-color) 版本（#44475a66 + 两侧延伸投影）。
+   另补 .n/.l/.g/.py 四条规则：chroma dracula 官方输出不含这些类（归入 Text 前景），
+   而被覆盖的主题原版 _dark.scss 恰有 .n 等——若不补，暗色下这些 token 会泄漏
+   亮色样式的 $code-color（#26323d 深蓝黑），在暗底上不可读。 */
 
 /* PreWrapper */ .chroma { color:#f8f8f2;-webkit-text-size-adjust:none; }
 /* Other */ .chroma .x { color:#f8f8f2 }
@@ -21,6 +24,7 @@
 /* KeywordPseudo */ .chroma .kp { color:#ff79c6 }
 /* KeywordReserved */ .chroma .kr { color:#ff79c6 }
 /* KeywordType */ .chroma .kt { color:#8be9fd }
+/* Name */ .chroma .n { color:#f8f8f2 }
 /* NameAttribute */ .chroma .na { color:#50fa7b }
 /* NameClass */ .chroma .nc { color:#50fa7b }
 /* NameConstant */ .chroma .no { color:#f8f8f2 }
@@ -30,6 +34,7 @@
 /* NameLabel */ .chroma .nl { color:#8be9fd;font-style:italic }
 /* NameNamespace */ .chroma .nn { color:#f8f8f2 }
 /* NameOther */ .chroma .nx { color:#f8f8f2 }
+/* NameProperty */ .chroma .py { color:#f8f8f2 }
 /* NameTag */ .chroma .nt { color:#ff79c6 }
 /* NameBuiltin */ .chroma .nb { color:#8be9fd;font-style:italic }
 /* NameBuiltinPseudo */ .chroma .bp { font-style:italic }
@@ -40,6 +45,7 @@
 /* NameVariableMagic */ .chroma .vm { color:#8be9fd;font-style:italic }
 /* NameFunction */ .chroma .nf { color:#50fa7b }
 /* NameFunctionMagic */ .chroma .fm { color:#50fa7b }
+/* Literal */ .chroma .l { color:#f8f8f2 }
 /* LiteralDate */ .chroma .ld { color:#f8f8f2 }
 /* LiteralString */ .chroma .s { color:#f1fa8c }
 /* LiteralStringAffix */ .chroma .sa { color:#f1fa8c }
@@ -72,6 +78,7 @@
 /* CommentSpecial */ .chroma .cs { color:#6272a4 }
 /* CommentPreproc */ .chroma .cp { color:#ff79c6 }
 /* CommentPreprocFile */ .chroma .cpf { color:#ff79c6 }
+/* Generic */ .chroma .g { color:#f8f8f2 }
 /* GenericDeleted */ .chroma .gd { color:#f55 }
 /* GenericEmph */ .chroma .ge { text-decoration:underline }
 /* GenericError */ .chroma .gr { color:#f8f8f2 }
