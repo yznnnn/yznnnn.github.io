@@ -356,6 +356,23 @@ main.fi-container > aside.aside-collection:not(:empty) {
   margin-bottom: 0;
 }
 
+// ===== 底部栏 =====
+// 主题 lg-up 把版权与引擎署名拉伸到全宽两端（space-between），中间大片空洞，
+// 与「内容居中收拢」的整体版式相悖——合并为居中单行，两段之间用「·」衔接
+footer .footer-bottom {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem 0.5rem;
+}
+
+footer .footer-legal::after {
+  content: '·';
+  margin-inline-start: 0.5rem;
+  color: fi-var(global-font-quaternary-color);
+}
+
 @include media('lg', 'up') {
   main.fi-container:has(> article.page.single) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 68%) minmax(0, 1fr) minmax(200px, 24%) minmax(0, 1fr);
