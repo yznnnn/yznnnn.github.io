@@ -201,10 +201,13 @@ $paper-shadow: (
       width: 100% !important;
 
       // 悬浮纸张卡片：主题底色 + 直角 + 纸张投影（$paper-shadow），并给足纸张内边距
-      // （覆盖主题 .page 的 padding-inline 0.5rem；四边统一 3rem，与 main 的
-      // padding-block-start（顶栏到纸张的间隔）同值，视觉上边缘留白处处一致）
+      // （覆盖主题 .page 的 padding-inline 0.5rem）。左右与顶边统一 3rem（与 main 的
+      // padding-block-start 顶缝同值），底边放宽到 4rem——书籍页边距
+      // 「下边距 > 外边距 ≳ 上边距」的正典比例（Tschichold/Van de Graaf），
+      // 视觉重心上浮、底部沉稳，是打印排版最深层的一处暗示
       background-color: fi-var(global-background-color);
       padding: 3rem;
+      padding-block-end: 4rem;
       @include box-shadow(always, $paper-shadow);
     }
 
@@ -383,9 +386,10 @@ article.page.single .single-title {
 }
 
 // 左下角墨迹校准：#content 自带 margin-bottom 16px（与末元素 margin 折叠），
-// 加行盒下缘空白，末行字形距纸张下缘 ~67px，而左侧 48px——左下角视觉呈高矩形。
-// 负 margin 抵消（-0.97rem ≈ -15.5px，截图像素实测标定），使末行字形距下缘
-// ≈48px，与左上角对称
+// 加行盒下缘空白，会在底边距之外再叠加 ~19px 的「虚留白」，使实际底部墨迹
+// 深度不可预测。负 margin 抵消（-0.97rem ≈ -15.5px，截图像素实测标定）后，
+// 末行字形距纸张下缘 ≈67px：刻意大于左右 49px——与 4rem 底边距共同构成
+// 书籍「下重上轻」的版心比例，而非四角对称
 article.page.single .content > :last-child {
   margin-block-end: -0.97rem;
 }
@@ -501,5 +505,100 @@ footer .footer-legal::after {
 @include media('sm', 'down') {
   .header-title .header-page-collection {
     display: none;
+  }
+}
+
+// ===== 打印风机械规则（正文排版细节，屏幕生效）=====
+// 中文书排惯例：正文两端对齐；中西文之间自动插入 ~⅛em 间隙（clreq 建议 ≤¼em）；
+// 连续标点自动挤压。text-autospace 必须显式声明（W3C i18n 实测无样式时
+// 三大引擎均不加间隙），text-spacing-trim 的 normal 在 Blink 已默认生效，
+// 显式声明是为防 UA 差异；二者均为继承属性，作用在 .content 上全局下传
+.single .content {
+  text-autospace: normal;
+  text-spacing-trim: normal;
+  overflow-wrap: break-word; // 长链接/长代码串贴边断行，不撑破版心
+
+  // 代码内不自动加间隙：CJK 注释与西文之间的合成间隙会破坏等宽网格
+  pre,
+  code {
+    text-autospace: no-autospace;
+  }
+}
+
+// 两端对齐只作用于正文段落（不波及表格单元格、图注、容器内的短行文本）
+.single .content > p {
+  text-align: justify;
+}
+
+// 孤行孤字控制（clreq 7.1.2）：段落首/末行不得单独落在页/栏边缘
+// （屏幕分栏几乎不触发，主要为打印分页服务）
+.single .content > p {
+  orphans: 2;
+  widows: 2;
+}
+
+// ===== 打印样式：Ctrl+P / 导出 PDF = 正式简约的打印文档 =====
+// 主题已处理（无需重复）：顶栏/页脚/回顶按钮隐藏、目录打印按钮、
+// 展开 admonition/代码块/折叠块（params.toml [print]）、A4 竖版。
+// 注意：页宽断点（md 960px+）在打印介质（A4 ≈ 794px）不激活，
+// 正文纸张的 3rem/4rem 内边距与网格布局天然不参与打印，版心由 @page 提供
+@media print {
+  // 放宽主题的 1.27cm 页边距，接近书籍版心比例
+  @page {
+    margin: 2cm;
+  }
+
+  // 白纸黑字：画布色、纸张卡片、投影一律退出
+  body {
+    background: none !important;
+    color: #000 !important;
+  }
+
+  body * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  // 正文骨架文字一律纯黑（链接同黑；.content 内的代码语法高亮 span 不在此列，
+  // 亮色模式下打印可保留等宽字体结构色）
+  body :is(h1, h2, h3, h4, h5, h6, p, li, td, th, caption, figcaption, dd, dt, summary, a, blockquote, .post-meta, .single-title) {
+    color: #000 !important;
+  }
+
+  // 代码块与表格容器退出卡片底色（三线表线条由固定亮色值派生，打印自然呈灰）
+  .code-block,
+  .code-block .code-header,
+  .table-wrapper table {
+    background: none !important;
+  }
+
+  // 屏幕专属组件：右栏目录/合集卡片（display:block 覆盖是无条件的，需显式隐藏）、
+  // Cookie 横幅（fixed 元素打印时可能每页重复）
+  aside.aside-collection,
+  .cc-window {
+    display: none !important;
+  }
+
+  // 墨迹校准是针对屏幕纸张 3rem/4rem 内边距标定的，打印版心由 @page 提供，复位
+  article.page.single .single-title {
+    margin-block-start: 0;
+  }
+
+  article.page.single .content > :last-child {
+    margin-block-end: 0;
+  }
+
+  // 分页机械规则：卡片类整块不跨页断裂，标题不孤悬页尾
+  .table-wrapper,
+  .code-block,
+  blockquote,
+  .admonition,
+  figure,
+  details {
+    break-inside: avoid;
+  }
+
+  .single .content :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
   }
 }
