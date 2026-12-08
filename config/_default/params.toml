@@ -94,7 +94,8 @@ fraction = true
 # Whether to enable the fontawesome extended syntax.
 fontawesome = true
 # License info (HTML format is supported).
-license = '<a rel="license external nofollow noopener noreferrer" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a>'
+# 置空：文章页不再显示 CC BY-NC-SA 版权声明（footer 覆盖模板同步删除渲染区块）
+license = ''
 # Page style.
 # Available values: ["narrow", "normal", "wide", ...]
 # 使用 "custom"：宽度在 assets/scss/custom.scss 的 page-style('custom') 块中定义
@@ -556,7 +557,8 @@ mode = "static"
 # Post footer link configuration.
 [post_link]
 # Whether to show link to Raw Markdown content.
-markdown = true
+# 关闭：底部不再显示「阅读原始文档」（AI 可读的 markdown 入口由 robots 单独提供）
+markdown = false
 # Whether to show link to view source code (requires git_info.repo).
 source = true
 # Whether to show link to edit the post (requires git_info.repo).
@@ -564,11 +566,13 @@ edit = true
 # Whether to show link to report issue (requires git_info.repo).
 report = true
 # Open in editor protocol (e.g. "vscode", "trae" etc.), empty to disable.
-editor = "vscode"
+# 置空：dev server 下不再显示「在编辑器中打开」
+editor = ""
 
 # Social share links in post page.
 [share]
-enable = true
+# 关闭：文章底部不再显示 X/Facebook/微博 分享图标
+enable = false
 Twitter = true
 Facebook = true
 Linkedin = false

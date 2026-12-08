@@ -1,0 +1,9 @@
+{{- /*
+  覆盖主题 _partials/single/footer.html：整体置空。
+
+  文章底部不再渲染任何信息区与上一篇/下一篇导航（浏览器返回键、顶部导航、
+  归档/合集页已覆盖相关功能）。关联决策：
+  - 标签移至文章头部元信息行（见 post-included-in.html 覆盖）
+  - 更新日期/版权声明/原始文档链接/分享图标已删，关联配置
+    params.toml：license = ""、post_link.markdown = false、editor = ""、[share] enable = false
+*/ -}}

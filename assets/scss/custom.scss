@@ -185,7 +185,10 @@ $paper-shadow: (
     column-gap: 0;
     align-items: start;
     padding-inline: 0;
-    padding-block-start: 1.5rem; // 与顶部导航栏隔开适当距离
+    // 顶栏到纸张的间隔：与左右空轨严格同源——三条空轨 = 剩余空间三等分
+    // （md：100-62-24=14% → 每份 4.667%；lg 覆盖块同逻辑取 2.667%），padding %
+    // 按容器宽解析，与 grid 轨道 % 同基，四边灰缝在任何视口宽度下都相等
+    padding-block-start: 4.667%;
 
     > article.page.single {
       grid-column: 2;
@@ -199,9 +202,10 @@ $paper-shadow: (
       width: 100% !important;
 
       // 悬浮纸张卡片：主题底色 + 直角 + 纸张投影（$paper-shadow），并给足纸张内边距
-      // （覆盖主题 .page 的 padding-inline 0.5rem）
+      // （覆盖主题 .page 的 padding-inline 0.5rem；四边统一 3rem，与 main 的
+      // padding-block-start（顶栏到纸张的间隔）同值，视觉上边缘留白处处一致）
       background-color: fi-var(global-background-color);
-      padding: 1.5rem 2rem;
+      padding: 3rem;
       @include box-shadow(always, $paper-shadow);
     }
 
@@ -356,6 +360,29 @@ main.fi-container > aside.aside-collection:not(:empty) {
   margin-bottom: 0;
 }
 
+// 顶部标签：post-included-in.html（覆盖主题）渲染在标题下方元信息行，
+// 复用主题 footer .post-tags 的排版约定——单标签不换行、逗号分隔；
+// 链接配色由主题 .post-meta 的 @include link 规则自动覆盖
+.post-meta .post-tags-inline {
+  .post-tag {
+    white-space: nowrap;
+
+    &:not(:last-child)::after {
+      content: ',';
+      margin-inline-end: 0.25rem;
+    }
+  }
+}
+
+// 标题墨迹位置校准：主题 .single-title 自带 padding-top 1rem，叠加 140% 行盒
+// 半行距 ~7px，标题字形距纸张上缘 71px，而字形左缘仅 49px（48+1px 字距）——
+// 左上角视觉上是「高矩形」。置零主题 padding 并上移半行距，使标题墨迹起点
+// 与左右一致（≈48px）；仅作用于文章页标题，首页卡片的 .single-title 不受影响
+article.page.single .single-title {
+  padding-block-start: 0;
+  margin-block-start: -0.4325rem; // ≈ -6.9px @ 1.6rem/140%（canvas 实测半行距）
+}
+
 // ===== 底部栏 =====
 // 主题 lg-up 把版权与引擎署名拉伸到全宽两端（space-between），中间大片空洞，
 // 与「内容居中收拢」的整体版式相悖——合并为居中单行，两段之间用「·」衔接
@@ -376,5 +403,7 @@ footer .footer-legal::after {
 @include media('lg', 'up') {
   main.fi-container:has(> article.page.single) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 68%) minmax(0, 1fr) minmax(200px, 24%) minmax(0, 1fr);
+    // lg 起正文 68%：剩余 100-68-24=8%，三等分每份 2.667%，顶缝与左右空轨同源相等
+    padding-block-start: 2.667%;
   }
 }

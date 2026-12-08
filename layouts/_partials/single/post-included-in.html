@@ -1,0 +1,61 @@
+{{- /*
+  Post categories and collections display partial.（覆盖主题 _partials/single/post-included-in.html）
+
+  在主题原逻辑之后追加「顶部标签」：把文章标签从底部 post-footer 提前到标题下方
+  元信息行（与作者、收录于同一行渲染，位于收录于之后）。
+
+  仅文章页渲染：以 `.Store.Get "showToc"` 是否被写入来区分上下文（该键只由
+  posts/single.html 在渲染 meta 前写入）。summary.html（首页/列表卡片）复用本
+  partial，卡片自身已在 post-footer 渲染 .post-tags，不加此判断会出现重复标签。
+*/ -}}
+
+{{- $categories := slice -}}
+{{- range .GetTerms "categories" -}}
+  {{- $categories = $categories | append (
+    printf `<a href="%v" class="post-category" title="%v">%v %v</a>`
+    (partial "function/escapeurl.html" .RelPermalink)
+    (printf "%v - %v" (T "category") .LinkTitle)
+    (dict "Class" "fa-regular fa-folder" | partial "plugin/icon.html")
+    .LinkTitle
+  ) -}}
+{{- end -}}
+{{- $categoriesStr := delimit $categories "&ensp;" -}}
+
+{{- $collections := slice -}}
+{{- range .GetTerms "collections" -}}
+  {{- $collections = $collections | append (
+    printf `<a href="%v" class="post-collection" title="%v">%v %v</a>`
+    (partial "function/escapeurl.html" .RelPermalink)
+    (printf "%v - %v" (T "collection") .LinkTitle)
+    (dict "Class" "fa-solid fa-layer-group" | partial "plugin/icon.html")
+    .LinkTitle
+  ) -}}
+{{- end -}}
+{{- $collectionStr := delimit $collections "&ensp;" -}}
+
+{{- if .Params.categories | or .Params.collections -}}
+  <span class="post-included-in">
+    {{- if not .Params.collections -}}
+      &nbsp;{{- dict "Categories" $categoriesStr | T "single.includedIn.categories" | safeHTML -}}
+    {{- else if not .Params.categories -}}
+      &nbsp;{{- dict "Collections" $collectionStr | T "single.includedIn.collections" | safeHTML -}}
+    {{- else -}}
+      &nbsp;{{- dict "Categories" $categoriesStr "Collections" $collectionStr | T "single.includedIn.both" | safeHTML -}}
+    {{- end -}}
+  </span>
+{{- end -}}
+
+{{- /* 顶部标签（仅文章页）：markup 与主题 footer 的 .post-tags 一致，样式见 custom.scss */ -}}
+{{- if ne (.Store.Get "showToc") nil -}}
+  {{- $tagTerms := .GetTerms "tags" -}}
+  {{- if $tagTerms -}}
+    <span class="post-tags-inline">
+      {{- dict "Class" "fa-solid fa-tags me-1" | partial "plugin/icon.html" -}}
+      {{- range $tagTerms -}}
+        {{- $href := partial "function/escapeurl.html" .RelPermalink -}}
+        {{- $title := printf "%v - %v" (T "tags") .LinkTitle -}}
+        <a href="{{ $href }}" class="post-tag" title="{{ $title }}">{{ .LinkTitle }}</a>
+      {{- end -}}
+    </span>
+  {{- end -}}
+{{- end -}}
