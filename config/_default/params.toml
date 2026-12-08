@@ -1121,7 +1121,8 @@ disclaimer = ""
 # Whether to show the contribution heatmap inside the home profile.
 contribution = true
 # Whether the home profile fills the first screen height.
-fullscreen = true
+# 关闭：填满首屏会让第一屏只有头像与热力图、大片留白，文章列表被推到折叠线以下
+fullscreen = false
 
 # Home page posts.
 [home.posts]
@@ -1133,7 +1134,8 @@ image_preview = true
 # Number of columns for the home post list.
 # Available values: [1, 2]
 # 2 enables the horizontal two-column card layout on extra-large screens (>= 1440px).
-columns = 1
+# 双列：宽屏下单列右侧过于空旷，两列卡片可提高首屏信息密度
+columns = 2
 
 # Social configuration about the author.
 # Custom social links like the following.

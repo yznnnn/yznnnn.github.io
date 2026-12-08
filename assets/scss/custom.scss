@@ -63,6 +63,34 @@ body {
   @include box-shadow(always, (3px 4px 8px rgba(0, 0, 0, 0.05), 12px 16px 32px rgba(0, 0, 0, 0.09)));
 }
 
+// 首页资料区（非 fullscreen）：主题默认 padding 4rem 0，加上热力图卡片自身的 1.5rem
+// 内边距，头像与文章列表之间的纵向留白过大，第一屏信息密度低。
+// 收紧为 2rem：热力图卡片与文章列表保持一拍的呼吸感，同时让文章更早进入首屏。
+// （fullscreen = false 已在 config/_default/params.toml [home.profile] 配置）
+.home.posts .home-profile {
+  padding: 2rem 0;
+}
+
+// 贡献热力图配色：主题默认向单一色混合（level 越高颜色越深，单色蓝），
+// 改为「蓝 → 绿 → 黄 → 橙」多色渐变——色相由冷到暖、等级越高越暖，
+// 亮/暗模式各自取色（暗色卡片上用更深的同色相版本保证对比度）；
+// 图例与正文共用 .contribution-cell，配色自动同步。空格子（level 0）沿用主题底色。
+.contribution-graph .contribution-cell[data-level='1'] {
+  background-color: light-dark(#a5d8ff, #1c7ed6);
+}
+
+.contribution-graph .contribution-cell[data-level='2'] {
+  background-color: light-dark(#69db7c, #2f9e44);
+}
+
+.contribution-graph .contribution-cell[data-level='3'] {
+  background-color: light-dark(#ffd43b, #f08c00);
+}
+
+.contribution-graph .contribution-cell[data-level='4'] {
+  background-color: light-dark(#ff922b, #e8590c);
+}
+
 // 单页布局：合集栏移到右列顶部（目录上方）；正文在「目录栏以左的容器区域」内水平居中——
 // 正文两侧留白等宽（左右各一条 1fr 空轨道），目录仍贴容器右缘
 // md-up 生效（主题此时以内联 aside 渲染双栏）；sm 以下主题隐藏 aside，不受影响
