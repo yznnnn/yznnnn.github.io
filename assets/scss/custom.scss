@@ -108,14 +108,22 @@
   content: counters(toc-counter, ".") ". ";
 }
 
-// 全站统一纸张配色：画布 = 主题底色向石板蓝（#1e293b，冷调）压暗一档的冷灰
-// （淘汰无色温的 #f5f5f5 类纯灰），明/暗模式各自基于主题变量适配；
+// 全站统一纸张配色：画布 = 主题底色向锚点色压暗一档，明/暗模式各自取锚——
+// 亮色锚 #1e293b（石板蓝冷灰，淘汰无色温纯灰）；暗色锚 #191a21（Dracula 外壳底色，
+// 与 config [appearance] 暗色系同源：纸张 #282a36、顶栏 #191a21）。
 // topbar（sticky 需不透明）覆盖为同一画布色——消除主题默认暖灰与画布的色温冲突。
-// 不限页面/断点：首页、归档、移动端与单页共用同一套表面（冷灰画布 + 白色内容面）。
+// 不限页面/断点：首页、归档、移动端与单页共用同一套表面。
 // 注意：SCSS 自定义属性的值按纯文本解析，fi-var() 必须用 #{} 插值才会被求值
 body {
-  background-color: color-mix(in srgb, fi-var(global-background-color), #1e293b 8%);
-  --fi-header-background-color: #{color-mix(in srgb, fi-var(global-background-color), #1e293b 8%)};
+  background-color: color-mix(in srgb, fi-var(global-background-color), light-dark(#1e293b, #191a21) 8%);
+  --fi-header-background-color: #{color-mix(in srgb, fi-var(global-background-color), light-dark(#1e293b, #191a21) 8%)};
+}
+
+// 行内代码底色：暗色用 Dracula current-line 色 #44475a（同款行内代码 token），
+// 替换主题硬编码的 rgba(99,110,123,.4) 蓝灰（偏离 Dracula 表面色系）；亮色保留主题默认。
+// 同特异性 :root，本文件在主题样式之后加载，覆盖生效
+:root {
+  --fi-code-inline-background-color: light-dark(rgba(175, 184, 193, 0.2), #44475a);
 }
 
 // 纸张卡片投影（热力图卡片、正文纸张、右栏合集/目录共用）：
@@ -146,23 +154,23 @@ $paper-shadow: (
 }
 
 // 贡献热力图配色：主题默认向单一色混合（level 越高颜色越深，单色蓝），
-// 改为「蓝 → 绿 → 黄 → 橙」多色渐变——色相由冷到暖、等级越高越暖，
-// 亮/暗模式各自取色（暗色卡片上用更深的同色相版本保证对比度）；
+// 改为「青 → 绿 → 黄 → 橙」多色渐变——色相由冷到暖、等级越高越暖，
+// 亮/暗模式各自取色（暗色取 Dracula 调色板：#8be9fd / #50fa7b / #f1fa8c / #ffb86c）；
 // 图例与正文共用 .contribution-cell，配色自动同步。空格子（level 0）沿用主题底色。
 .contribution-graph .contribution-cell[data-level='1'] {
-  background-color: light-dark(#a5d8ff, #1c7ed6);
+  background-color: light-dark(#a5d8ff, #8be9fd);
 }
 
 .contribution-graph .contribution-cell[data-level='2'] {
-  background-color: light-dark(#69db7c, #2f9e44);
+  background-color: light-dark(#69db7c, #50fa7b);
 }
 
 .contribution-graph .contribution-cell[data-level='3'] {
-  background-color: light-dark(#ffd43b, #f08c00);
+  background-color: light-dark(#ffd43b, #f1fa8c);
 }
 
 .contribution-graph .contribution-cell[data-level='4'] {
-  background-color: light-dark(#ff922b, #e8590c);
+  background-color: light-dark(#ff922b, #ffb86c);
 }
 
 // 单页布局：右栏合并为「目录 / 合集」双 Tab 单卡片（aside-collection.html 覆盖主题），

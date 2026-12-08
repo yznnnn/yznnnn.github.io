@@ -852,7 +852,7 @@ tile_color = "#2d89ef"
 # Android browser theme color.
 [app.theme_color]
 light = "#f6f8fa"
-dark = "#151b23"
+dark = "#191a21"
 
 # Web app manifest icons (users should provide their own icon files).
 [[app.icons]]
@@ -1522,40 +1522,45 @@ global_font_weight = ""
 global_line_height = ""
 global_border_radius = ""
 # Global Colors #
+# 暗色采用 Dracula 配色（同 MyDshPlugins/plugins/dracula 插件），亮色保持主题默认。
+# 派生键（tag_cloud_end_dark、contribution_color_dark、pagination_link_color_dark、
+# github_corner_* 等）留空，自动从下列基础值派生。
 global_background_color = ""
-global_background_color_dark = ""
+global_background_color_dark = "#282a36"
 global_font_color = ""
-global_font_color_dark = ""
+global_font_color_dark = "#f8f8f2"
 global_font_secondary_color = ""
-global_font_secondary_color_dark = ""
+global_font_secondary_color_dark = "#c8cad8"
 global_link_color = ""
-global_link_color_dark = ""
+global_link_color_dark = "#8be9fd"
 global_link_hover_color = ""
-global_link_hover_color_dark = ""
+global_link_hover_color_dark = "#ff79c6"
 global_border_color = ""
-global_border_color_dark = ""
+global_border_color_dark = "#44475a"
 # Scrollbar #
 scrollbar_color = ""
 scrollbar_hover_color = ""
 # Selection #
 selection_color = ""
-selection_color_dark = ""
+# Dracula 选区 = 紫 #bd93f9 40%（配置层仅收 hex，用 8 位形式）
+selection_color_dark = "#bd93f940"
 # Header #
 header_background_color = ""
-header_background_color_dark = ""
+# Dracula 外壳底色（MyDsh 会话底/Code 标题栏同款）
+header_background_color_dark = "#191a21"
 header_title_font_size = ""
 # 主题此版本中站名标题字族派生自默认值而非 global_font_family 的用户覆盖，需显式指定
 header_title_font_family = '"LXGW WenKai Screen", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", serif'
 menu_font_size = ""
 menu_active_color = ""
-menu_active_color_dark = ""
+menu_active_color_dark = "#bd93f9"
 menu_border_color = ""
 menu_border_color_dark = ""
 search_background_color = ""
-search_background_color_dark = ""
+search_background_color_dark = "#21222c"
 # Tag Cloud #
 tag_cloud_start = ""
-tag_cloud_start_dark = ""
+tag_cloud_start_dark = "#6272a4"
 tag_cloud_end = ""
 tag_cloud_end_dark = ""
 # Single Content #
@@ -1566,22 +1571,23 @@ collection_list_font_size = ""
 related_title_font_size = ""
 related_list_font_size = ""
 single_link_color = ""
-single_link_color_dark = ""
+single_link_color_dark = "#8be9fd"
 single_link_hover_color = ""
-single_link_hover_color_dark = ""
+single_link_hover_color_dark = "#ff79c6"
 # Contribution Heatmap #
 contribution_color = ""
 contribution_color_dark = ""
 # Table #
+# 三线表（custom.scss）让表格背景/斑马纹透明、线条由字色派生，下列暗色值仅作兜底
 table_background_color = ""
-table_background_color_dark = ""
+table_background_color_dark = "#21222c"
 table_thead_color = ""
-table_thead_color_dark = ""
+table_thead_color_dark = "#343746"
 table_border_color = ""
-table_border_color_dark = ""
+table_border_color_dark = "#44475a"
 # Blockquote #
 blockquote_color = ""
-blockquote_color_dark = ""
+blockquote_color_dark = "#c8cad8"
 # Reward #
 reward_color = ""
 reward_color_dark = ""
@@ -1590,21 +1596,23 @@ reward_img_width = ""
 pagination_link_color = ""
 pagination_link_color_dark = ""
 pagination_link_hover_color = ""
-pagination_link_hover_color_dark = ""
+pagination_link_hover_color_dark = "#ff79c6"
 # Code #
 code_color = ""
-code_color_dark = ""
+code_color_dark = "#f8f8f2"
 # 与 custom.scss 顶部 @import 的 Fira Mono webfont 配套
 code_font_family = '"Fira Mono", "JetBrains Mono", monospace'
 code_header_color = ""
-code_header_color_dark = ""
+code_header_color_dark = "#6272a4"
 code_header_background_color = ""
-code_header_background_color_dark = ""
+# Dracula 代码块：底 #21222c（layer-1），头部 #191a21（banner）
+code_header_background_color_dark = "#191a21"
 code_background_color = ""
-code_background_color_dark = ""
+code_background_color_dark = "#21222c"
 code_error_color = ""
 code_highlight_color = ""
-code_highlight_color_dark = ""
+# 行高亮取 Dracula current-line 色 #44475a 的 40% 透明（8 位 hex）
+code_highlight_color_dark = "#44475a66"
 code_font_size = ""
 code_block_font_size = ""
 # GitHub Corners #
