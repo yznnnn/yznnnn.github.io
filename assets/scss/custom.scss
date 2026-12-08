@@ -28,6 +28,16 @@
   }
 }
 
+// 顶栏标题区只留 logo 头像：header.title.name 为空时主题回退显示站点标题
+// （「yznnnn 的博客」），这里隐藏文字、头像裁成圆形，桌面/移动端头部共用
+.header-title .header-title-text {
+  display: none;
+}
+
+.header-title .logo {
+  border-radius: 50%;
+}
+
 // 标题编号：一级标题（h2）不带末尾点，如「1 基础 Markdown」
 // 其余各级保持主题默认（1.1. / 1.1.1.）
 // 本文件在主题全部样式之后加载（highest priority），同特异性规则可覆盖

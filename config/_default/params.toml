@@ -955,7 +955,8 @@ blur = false
 # Header title configuration.
 [header.title]
 # URL of the logo. 置空则不显示头像/logo。
-logo = ""
+# 复用作者头像，顶栏只显示 logo 不显示站名文字（文字由 custom.scss 隐藏）
+logo = "/images/avatar.jpg"
 # Title name.
 name = ""
 # You can add extra information before the name (HTML format is supported), such as icons.
