@@ -417,14 +417,32 @@ footer .footer-legal::after {
 // ===== 顶栏文章标题 =====
 // 文章向下滚动、标题 h1 滚出视口后，顶栏左侧头像旁淡入当前文章标题（custom.js 挂载），
 // 填补顶栏左侧留白并随时提示当前阅读位置；点击平滑回到文章顶部。
+// 标题右侧跟随淡入所属合集徽章（合集名，点击跳合集页）。
 // 挂载点为 .header-title（桌面/移动共用），站点标题文字本就被上方规则隐藏，
-// 这里只有头像 + 文章标题，滚回顶部标题可见时自动淡出。
+// 这里只有头像 + 文章标题 + 合集徽章，滚回顶部标题可见时自动淡出。
 .header-title {
   // 主题默认 min-width: max-content 会撑开顶栏，文章标题需要收缩省略，改为可收缩
   min-width: 0;
   // 主题默认 align-items: flex-end（为「标题 + 底部副标题」两行设计，本站未启用副标题），
   // 头像会被压到容器下缘而文章标题居中，视觉上高低不齐——改为整列垂直居中
   align-items: center;
+}
+
+// 淡入淡出通用（标题 / 合集徽章共用）：
+// 默认隐藏（标题 h1 在视口内），滚出视口后加 .is-active 淡入；
+// visibility 随 opacity 离散过渡：淡出结束后才置 hidden，淡入立即置 visible
+.header-title .header-page-title,
+.header-title .header-page-collection {
+  opacity: 0;
+  visibility: hidden;
+  translate: -0.25rem 0;
+  transition: opacity 0.3s ease, translate 0.3s ease, visibility 0.3s ease;
+
+  &.is-active {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+  }
 }
 
 .header-title .header-page-title {
@@ -443,25 +461,45 @@ footer .footer-legal::after {
   font-weight: bold;
   color: fi-var(global-font-color);
   text-decoration: none;
-  // 默认隐藏（标题 h1 在视口内），滚出视口后加 .is-active 淡入；
-  // visibility 随 opacity 离散过渡：淡出结束后才置 hidden，淡入立即置 visible
-  opacity: 0;
-  visibility: hidden;
-  translate: -0.25rem 0;
-  transition: opacity 0.3s ease, translate 0.3s ease, visibility 0.3s ease;
 
   &:hover {
     color: fi-var(single-link-color);
   }
+}
 
-  &.is-active {
-    opacity: 1;
-    visibility: visible;
-    translate: 0 0;
+// 合集徽章：合集名，次级字色弱化（层级低于标题），点击跳合集页；
+// 盒随容器居中后相对下移 3px，使合集文字基线与标题文字基线重合（底部对齐）——
+// 两档字号在 32px 行盒中的基线差 = ((a−d)/2) × 字号差 ≈ 0.39 × 8 ≈ 3px
+// （a/d 为字体升部/降部，雅黑与文楷接近），换字体漂移 < 0.5px；
+// 盒仍保持 32px 与头像等高，下移仅影响渲染不影响布局，可收缩省略
+.header-title .header-page-collection {
+  position: relative;
+  top: 3px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  // 标题与徽章的间距：容器 gap 0.25rem 之外再放宽一档
+  margin-inline-start: 0.25rem;
+  font-size: 1rem;
+  font-weight: bold;
+  line-height: 2rem;
+  color: fi-var(global-font-secondary-color);
+  text-decoration: none;
+
+  &:hover {
+    color: fi-var(single-link-color);
   }
 }
 
-// 移动端顶栏更窄，标题字号收一档（max-width 80% 约束由主题提供，超长自动省略）
+// 移动端顶栏更窄，标题字号收一档（max-width 80% 约束由主题提供，超长自动省略）；
+// 合集徽章仅在 md+（≥960px）显示，窄屏顶栏拥挤且吸顶信息以标题为主
 #header-mobile .header-page-title {
   font-size: 1.2rem;
+}
+
+@include media('sm', 'down') {
+  .header-title .header-page-collection {
+    display: none;
+  }
 }

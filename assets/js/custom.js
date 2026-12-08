@@ -15,12 +15,14 @@ class FixItBlog {
 
   /**
    * 顶栏文章标题：文章页标题滚出视口后，在顶栏左侧（logo 旁）淡入当前文章标题，
-   * 点击回到文章顶部。桌面 sticky 顶栏常驻显示；移动端 auto 顶栏上滑时显示。
-   * @returns {FixItBlog}
+   * 点击回到文章顶部；标题右侧跟随淡入所属合集徽章（合集名，点击跳合集页），
+   * 合集名取自元信息行的 .post-included-in .post-collection（多篇合集取第一个）。
+   * 桌面 sticky 顶栏常驻显示；移动端 auto 顶栏上滑时显示（合集徽章仅 md+ 显示）。   * @returns {FixItBlog}
    */
   headerPageTitle() {
     const $title = document.querySelector('article.page.single .single-title');
     if (!$title) return this;
+    const $collection = document.querySelector('.post-included-in .post-collection');
 
     const toggleClass = 'is-active';
     const $mounted = [];
@@ -37,6 +39,17 @@ class FixItBlog {
       });
       $container.appendChild($link);
       $mounted.push($link);
+
+      if ($collection) {
+        // 合集徽章（合集名，链接与元信息行合集一致）
+        const $badge = document.createElement('a');
+        $badge.className = 'header-page-collection';
+        $badge.href = $collection.getAttribute('href');
+        $badge.title = $collection.textContent.trim();
+        $badge.textContent = $collection.textContent.trim();
+        $container.appendChild($badge);
+        $mounted.push($badge);
+      }
     });
     if (!$mounted.length) return this;
 
