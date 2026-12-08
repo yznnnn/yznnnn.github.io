@@ -57,4 +57,4 @@ collections:
 
 ---
 
-写作指南的源文件结构也可以直观看到——上面第一棵树就是 [Markdown 基础语法](/posts/markdown-basics/) 等文章所在的目录。
+写作指南的源文件结构也可以直观看到——上面第一棵树就是 [基础语法](/posts/markdown-basics/) 等文章所在的目录。
