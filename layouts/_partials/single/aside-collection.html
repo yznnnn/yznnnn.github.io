@@ -1,0 +1,71 @@
+{{- /*
+  右栏合并版（覆盖主题 aside-collection.html）：目录 + 合集 双 Tab 单卡片。
+  - 纯 CSS 单选按钮切换（:checked ~ 兄弟选择器），无 JS 依赖，默认显示「目录」
+  - 目录面板保留 #toc-auto / #toc-content-auto（主题 toc.ts 按这两个 id 初始化），
+    容器用 div 而非 aside：主题「main 下无后续兄弟 aside 即隐藏」等规则会误伤嵌套 aside
+  - 合集面板复用主题 collection-list / related-aside / custom-aside
+  - 无目录页面退回合集单面板，无合集页面退回目录单面板，两者皆无则卡片为空（被主题隐藏）
+*/ -}}
+
+{{- $showToc := .Store.Get "showToc" -}}
+{{- $hasCollections := .Params.collections | and (.Param "collection_list") -}}
+
+<aside class="aside-collection animate__animated animate__fadeIn animate__faster" aria-label="{{ T "collections" }}">
+  {{- if $showToc -}}
+    {{- $toc := dict "Page" . "Key" "toc" | partial "function/param.html" -}}
+    <div class="aside-tabs">
+      {{- if $hasCollections -}}
+        <input type="radio" name="aside-tab" id="aside-tab-toc" class="aside-tab-radio" checked>
+        <input type="radio" name="aside-tab" id="aside-tab-collection" class="aside-tab-radio">
+        <div class="aside-tab-bar">
+          <label class="aside-tab-label" for="aside-tab-toc">{{ T "single.contents" }}</label>
+          <label class="aside-tab-label" for="aside-tab-collection">{{ T "collections" }}</label>
+        </div>
+      {{- end -}}
+
+      <div class="aside-panel aside-panel-toc">
+        <div class="toc" id="toc-auto" aria-label="{{ T "single.contents" }}">
+          {{- /* Follow me widget */ -}}
+          {{- partial "single/follow.html" . -}}
+
+          {{- /* 双 Tab 时 Tab 名已标明「目录」，内标题冗余——仅单目录面板（无合集 Tab）时保留 */ -}}
+          {{- if not $hasCollections -}}
+            <h2 class="toc-title{{ with .Params.password }} encrypted-hidden{{ end }}">
+              <span>
+                {{- T "single.contents" -}}
+                {{- dict "Class" "toc-icon fa-solid fa-angle-down ms-1" | partial "plugin/icon.html" -}}
+              </span>
+              <button type="button" class="toc-print-btn" onclick="event.stopPropagation(); window.print()" aria-label="{{ T "single.print" }}">
+                {{- dict "Class" "fa-solid fa-print" | partial "plugin/icon.html" -}}
+              </button>
+            </h2>
+          {{- end -}}
+          <div class="toc-content{{ if eq $toc.auto false }} always-active{{ end }}{{ with .Params.password }} encrypted-hidden{{ end }}" id="toc-content-auto"></div>
+        </div>
+      </div>
+
+      {{- if $hasCollections -}}
+        <div class="aside-panel aside-panel-collection">
+          {{- /* Collection List */ -}}
+          {{- partial "single/collection-list.html" . -}}
+
+          {{- /* Related Content */ -}}
+          {{- partial "single/related-aside.html" . -}}
+
+          {{- /* Custom Aside */ -}}
+          {{- block "custom-aside" . }}{{ end -}}
+        </div>
+      {{- end -}}
+    </div>
+  {{- else -}}
+    {{- /* Collection List */ -}}
+    {{- partial "single/collection-list.html" . -}}
+
+    {{- /* Related Content */ -}}
+    {{- partial "single/related-aside.html" . -}}
+
+    {{- /* Custom Aside */ -}}
+    {{- block "custom-aside" . }}{{ end -}}
+  {{- end -}}
+</aside>
+{{- /* EOF */ -}}

@@ -1,0 +1,42 @@
+{{- /*
+  合集列表精简版（覆盖主题 collection-list.html）：
+  - 去掉「合集名 8 + 排序按钮 + 折叠箭头」的可折叠标题行与 1/8 前后篇翻页条
+    （Tab 名已标明「合集」，翻页与正文底部的合集导航重复）
+  - 合集名降为一行小字标注（icon + 名字 + 篇数），保住「哪个合集」的辨识度
+  - 保留 .collection-details / .collection-content 类名以继承主题列表样式（竖条、高亮、超长滚动）
+  - 移动端抽屉（nav-dialog.html）复用本 partial，同样精简
+*/ -}}
+
+{{- if not (.Params.collections | and (.Param "collection_list")) -}}
+  {{- return -}}
+{{- end -}}
+
+{{- $collectionTerms := .GetTerms "collections" -}}
+{{- range $collectionTerms -}}
+  {{- $pages := .Pages.ByDate -}}
+  <div class="collection-details collection-compact">
+    <div class="collection-caption">
+      {{ dict "Class" "fa-solid fa-layer-group" | partial "plugin/icon.html" }}
+      <span class="collection-name" title="{{ .LinkTitle }}">{{ .LinkTitle }}</span>
+      <sup class="collection-count">{{ $pages.Len }}</sup>
+    </div>
+    <div class="collection-content">
+      <nav aria-label="{{ T `collections` }}">
+        <ul class="collection-list">
+          {{- range $key, $page := $pages -}}
+            {{- $capitalizeTitles := $page.Param "capitalize_titles" -}}
+            {{- $title := $page.Params.shortTitle | default $page.LinkTitle -}}
+            {{- $title = cond $capitalizeTitles (title $title) $title -}}
+            <li class="collection-item">
+              {{- if $.Eq $page -}}
+                <span class="active" title="{{ $title }}">{{ $title }}</span>
+              {{- else -}}
+                <a href="{{ $page.RelPermalink }}" title="{{ $title }}">{{ $title }}</a>
+              {{- end -}}
+            </li>
+          {{- end -}}
+        </ul>
+      </nav>
+    </div>
+  </div>
+{{- end -}}

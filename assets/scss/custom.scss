@@ -72,7 +72,7 @@
       border: none;
     }
 
-    // 表头下线：细线
+    // 表头下线：细线，比外框线浅一档
     thead th {
       border-block-end: 1px solid fi-var(table-border-color);
     }
@@ -163,12 +163,14 @@ $paper-shadow: (
   background-color: light-dark(#ff922b, #e8590c);
 }
 
-// 单页布局：合集栏移到右列顶部（目录上方）；左侧正文纸张、右侧合集/目录卡片，
-// 两者在各自容器区域内，与视口左右边缘形成等宽的三个空隙（左空轨=中空轨=右空轨）
+// 单页布局：右栏合并为「目录 / 合集」双 Tab 单卡片（aside-collection.html 覆盖主题），
+// 左侧正文纸张、右侧 Tab 卡片，与视口左右边缘形成等宽的三个空隙（左空轨=中空轨=右空轨）
 // md-up 生效（主题此时以内联 aside 渲染双栏）；sm 以下主题隐藏 aside，不受影响
 // 五列轨道：1fr / 正文 / 1fr / 右栏 / 1fr；正文轨道宽度与 page-style('custom')
 // 各断点同值（62%/68%），正文实际宽度基本不变、只改位置；xl 的 1280px 上限仍由 page-style 提供
-// 注意：grid 中合集行高=自身高度，sticky 不再生效（目录行高为 1fr，吸顶保留）
+// 注意：Tab 卡片吸顶用 sticky——单行 grid（行高=容器高），卡片 align-self: start 且
+// 自身高度小于行高，滚动时可贴顶滑行（Chromium 对 grid item 的 sticky 约束是整个容器，
+// 单卡片时恰好等于期望行为；此前双卡片同 top 偏移重叠的问题随合并消失）
 // 断点用 up 方向（≥960 / ≥1200），主题 media() 默认是互斥区间，xl 只写列宽覆盖会被跳过
 @include media('md', 'up') {
   main.fi-container:has(> article.page.single) {
@@ -177,7 +179,7 @@ $paper-shadow: (
     // 三条空轨等宽，正文与右栏卡片各自在自己的容器里，与左右边缘形成等宽的三空隙
     // column-gap 必须为 0、容器左右 padding 归零，否则空隙由 gap/padding 叠加，三边不再相等
     grid-template-columns: minmax(0, 1fr) minmax(0, 62%) minmax(0, 1fr) minmax(200px, 24%) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: minmax(0, 1fr);
     column-gap: 0;
     align-items: start;
     padding-inline: 0;
@@ -185,7 +187,7 @@ $paper-shadow: (
 
     > article.page.single {
       grid-column: 2;
-      grid-row: 1 / span 2;
+      grid-row: 1;
       justify-self: center; // 页宽被 1280px 上限截断时仍在轨道内居中
       // 覆盖 page-style 的百分比宽度，让正文恒等于 col2 轨道宽（轨道已承载宽度语义）。
       // 不能用 auto：justify-self: center 会禁用 stretch，auto 退化为 fit-content，
@@ -204,53 +206,152 @@ $paper-shadow: (
     > aside.aside-collection {
       grid-column: 4;
       grid-row: 1;
-      margin-bottom: 0; // 主题为 sticky 栏留 8rem，grid 中会把目录推得过远
-      // 必须禁用主题的 sticky：Chromium 对 grid item 的 sticky 约束是整个 grid 容器
-      // 而非所在行区间，导致合集和目录（同为 sticky、同 top 偏移）滚动时完全重叠。
-      // 用 static 而非 relative：relative 会继承主题 mixin 的 top 偏移（header 高度）被下推
-      position: static;
+      align-self: start;
+      // 吸顶：单行 grid 中卡片自身高度小于行高，滚动时贴顶滑行；
+      // top 偏移 = header 高度 + breadcrumb 高度（主题 mixin），mixin 只贴到头部下缘（0 间隙），
+      // 额外加 1rem 呼吸空隙，滚动时卡片不与吸顶头部相贴
+      position: sticky;
+      @include sticky-top-offset;
+
+      [data-header-desktop='sticky'] &,
+      [data-header-desktop='auto'] & {
+        top: calc(#{fi-var(header-height)} + #{fi-var(breadcrumb-height, 0px)} + 1rem);
+      }
     }
 
-    > aside#toc-auto {
-      grid-column: 4;
-      grid-row: 2;
-    }
-
-    // 右栏两块（合集栏 / 目录）套用与正文同款的纸张卡片：同底色、同直角、同投影，
-    // 行距 1rem 与正文页首尾留白节奏一致（合集卡片在上、目录卡片在下）
-    row-gap: 1rem;
-
-    > aside.aside-collection,
-    > aside#toc-auto {
+    // 右栏 Tab 卡片套用与正文同款的纸张卡片：同底色、同直角、同投影
+    > aside.aside-collection {
       background-color: fi-var(global-background-color);
-      // 合集列表/标题的自带缩进已在下方归零，卡片内边距可回到中间值——
       // 内容起点统一由卡片 padding 决定（1rem 1.25rem：无内层缩进叠加，紧凑但不挤）
       padding: 1rem 1.25rem;
       @include box-shadow(always, $paper-shadow);
     }
 
-    // 合集组件自带一层卡片包裹（浅灰底 + 1px 边框 + 圆角，含标题灰带），
-    // 外面已有同款纸张卡片——去掉内层包裹，避免卡片套卡片；
-    // 同时归零合集标题/列表的自带缩进（约 1-2rem），与目录卡片的条目起点对齐
-    > aside.aside-collection .details.collection-details {
+    // 合集组件（精简版，已无 summary 标题行）自带一层卡片包裹（浅灰底 + 1px 边框 + 圆角），
+    // 外面已有同款纸张卡片——去掉内层包裹，避免卡片套卡片
+    > aside.aside-collection .collection-details {
       background-color: transparent;
       border: none;
       border-radius: 0;
+    }
 
-      > .details-summary {
-        background-color: transparent;
-        border-radius: 0;
-        padding-inline: 0;
+    // 合集标注行：合集名用正文字色加粗、字号略大（icon 同色随行），篇数保持小字弱化
+    > aside.aside-collection .collection-caption {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35em;
+      margin-bottom: 0.35rem;
+      font-size: 1em;
+      color: fi-var(global-font-color);
+
+      .collection-name {
+        font-weight: bold;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .collection-count {
+        font-size: 0.8em;
+        color: fi-var(global-font-secondary-color);
       }
     }
-
-    // 条形标记（'|'）是内联字符，靠列表 text-indent -0.8em 移入左 padding 区——
-    // padding-left 归零会把标记裁掉（overflow 裁剪）。保留 0.8em：标记正好落在
-    // 内容基线上，与目录卡片的标题/编号起点对齐（右侧留 0.8em 防贴边）
-    > aside.aside-collection .collection-list {
-      padding-inline: 0.8em;
-    }
   }
+}
+
+// 合集列表条目：竖条 '|' 换成书签图标（fa-bookmark，弱化色），传达「收录文章」语义；
+// 当前文章的书签变链接色；顺带取消竖条方案的 text-indent 缩进技巧，条目直接对齐卡片 padding。
+// 与主题同结构选择器（.collection-details .collection-content .collection-list），
+// 本文件最后加载，同特异性下覆盖生效；移动端抽屉（nav-dialog）里的合集列表同步生效
+.collection-details .collection-content .collection-list {
+  padding-inline: 0;
+  text-indent: 0;
+
+  // 行距放宽一档：默认行高贴太近，加条目纵向内边距
+  .collection-item {
+    padding-block: 0.15rem;
+    line-height: 1.5;
+  }
+
+  .collection-item > a::before,
+  .collection-item > span::before {
+    content: '\f02e'; // fa-solid fa-bookmark
+    // 主题打包的是 Font Awesome 7.3.1（族名 Font Awesome 7 Free），族名写错会回退系统字体显示豆腐块
+    font-family: 'Font Awesome 7 Free';
+    font-weight: 900;
+    margin-inline-end: 0.5em;
+    position: static;
+    bottom: auto;
+    color: fi-var(global-font-tertiary-color);
+  }
+
+  .collection-item > .active::before {
+    color: fi-var(single-link-color);
+  }
+}
+
+// ===== 右栏 Tab 卡片（目录 / 合集）=====
+// 主题规则「main 下的 aside 若没有后续兄弟 aside 则隐藏」：
+// 合并后右栏只剩一个 aside，必须恢复显示（:not(:empty) 抬特异性压过主题同分值规则）；
+// 移动端主题用 display:none !important 隐藏 aside，本规则无 !important，不冲突
+main.fi-container > aside.aside-collection:not(:empty) {
+  display: block;
+}
+
+// Tab 切换：纯 CSS 单选按钮（:checked ~ 兄弟选择器），无 JS 依赖
+.aside-tab-radio {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.aside-tab-bar {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid fi-var(global-border-color-light);
+}
+
+.aside-tab-label {
+  padding: 0 0.125rem 0.4rem;
+  margin-bottom: -1px; // 下划线压住分隔线
+  cursor: pointer;
+  user-select: none;
+  color: fi-var(global-font-secondary-color);
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: fi-var(global-font-color);
+  }
+}
+
+#aside-tab-toc:checked ~ .aside-tab-bar label[for='aside-tab-toc'],
+#aside-tab-collection:checked ~ .aside-tab-bar label[for='aside-tab-collection'] {
+  color: fi-var(single-link-color);
+  font-weight: bold;
+  border-bottom-color: currentColor;
+}
+
+.aside-panel-collection {
+  display: none;
+}
+
+#aside-tab-collection:checked ~ .aside-panel-toc {
+  display: none;
+}
+
+#aside-tab-collection:checked ~ .aside-panel-collection {
+  display: block;
+}
+
+// 目录面板：#toc-auto 已嵌进卡片，去掉主题的独立 sticky 与 8rem 大间距
+// （吸顶职责上移到外层 Tab 卡片；sticky-top-offset 遗留的 top 值对 static 元素无效）
+.aside-panel-toc #toc-auto {
+  position: static;
+  margin-bottom: 0;
 }
 
 @include media('lg', 'up') {
