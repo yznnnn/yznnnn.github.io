@@ -185,10 +185,9 @@ $paper-shadow: (
     column-gap: 0;
     align-items: start;
     padding-inline: 0;
-    // 顶栏到纸张的间隔：与左右空轨严格同源——三条空轨 = 剩余空间三等分
-    // （md：100-62-24=14% → 每份 4.667%；lg 覆盖块同逻辑取 2.667%），padding %
-    // 按容器宽解析，与 grid 轨道 % 同基，四边灰缝在任何视口宽度下都相等
-    padding-block-start: 4.667%;
+    // 顶栏到纸张的间隔：固定 1.5rem（用户偏好紧凑顶距；左右空轨仍是剩余空间
+    // 三等分 ~2.67%，顶缝略小于左右缝属预期）
+    padding-block-start: 1.5rem;
 
     > article.page.single {
       grid-column: 2;
@@ -225,11 +224,11 @@ $paper-shadow: (
       }
     }
 
-    // 右栏 Tab 卡片套用与正文同款的纸张卡片：同底色、同直角、同投影
+    // 右栏 Tab 卡片套用与正文同款的纸张卡片：同底色、同直角、同投影，
+    // 内边距同样四边一致（窄卡用 1.5rem，正文纸张为 3rem，同规则不同档）
     > aside.aside-collection {
       background-color: fi-var(global-background-color);
-      // 内容起点统一由卡片 padding 决定（1rem 1.25rem：无内层缩进叠加，紧凑但不挤）
-      padding: 1rem 1.25rem;
+      padding: 1.5rem;
       @include box-shadow(always, $paper-shadow);
     }
 
@@ -383,6 +382,14 @@ article.page.single .single-title {
   margin-block-start: -0.4325rem; // ≈ -6.9px @ 1.6rem/140%（canvas 实测半行距）
 }
 
+// 左下角墨迹校准：#content 自带 margin-bottom 16px（与末元素 margin 折叠），
+// 加行盒下缘空白，末行字形距纸张下缘 ~67px，而左侧 48px——左下角视觉呈高矩形。
+// 负 margin 抵消（-0.97rem ≈ -15.5px，截图像素实测标定），使末行字形距下缘
+// ≈48px，与左上角对称
+article.page.single .content > :last-child {
+  margin-block-end: -0.97rem;
+}
+
 // ===== 底部栏 =====
 // 主题 lg-up 把版权与引擎署名拉伸到全宽两端（space-between），中间大片空洞，
 // 与「内容居中收拢」的整体版式相悖——合并为居中单行，两段之间用「·」衔接
@@ -403,7 +410,6 @@ footer .footer-legal::after {
 @include media('lg', 'up') {
   main.fi-container:has(> article.page.single) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 68%) minmax(0, 1fr) minmax(200px, 24%) minmax(0, 1fr);
-    // lg 起正文 68%：剩余 100-68-24=8%，三等分每份 2.667%，顶缝与左右空轨同源相等
-    padding-block-start: 2.667%;
+    // 顶缝沿用 md 块的固定 1.5rem，不再按 lg 比例覆盖
   }
 }
