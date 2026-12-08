@@ -51,9 +51,11 @@
   > table {
     background: transparent;
     border-collapse: collapse;
-    // 顶线 / 底线：粗线（三线表的两条外框线）
-    border-block-start: 2px solid fi-var(table-border-color);
-    border-block-end: 2px solid fi-var(table-border-color);
+    // 顶线 / 底线：粗线（三线表的两条外框线）。
+    // 颜色由正文字色派生（color-mix），线条深浅自动跟随明暗模式与文章字色——
+    // 主题默认 table-border-color（亮色 #d4dee8）过于接近纸张底色，三线表会发虚
+    border-block-start: 2px solid color-mix(in srgb, fi-var(global-font-color) 40%, transparent);
+    border-block-end: 2px solid color-mix(in srgb, fi-var(global-font-color) 40%, transparent);
 
     thead {
       background: transparent;
@@ -74,7 +76,7 @@
 
     // 表头下线：细线，比外框线浅一档
     thead th {
-      border-block-end: 1px solid fi-var(table-border-color);
+      border-block-end: 1px solid color-mix(in srgb, fi-var(global-font-color) 25%, transparent);
     }
 
     > caption {
