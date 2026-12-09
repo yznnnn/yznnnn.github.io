@@ -25,14 +25,17 @@ categories:
 Get-NetRoute -DestinationPrefix '0.0.0.0/0'
 ```
 
-```text
-InterfaceAlias NextHop         RouteMetric InterfaceMetric
--------------- -------         ----------- ---------------
-iSecSP         10.147.48.246           0              10
-以太网 2       192.168.0.1             0              35
-```
+{{< raw >}}
+<pre style="margin:0;background:#0C0C0C;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:Consolas,'Courier New',monospace;font-size:0.92rem;line-height:1.8;overflow-x:auto;"><span style="color:#0087FF">┌─[</span><span style="color:#FFD75F">2026-12-09 13:43:48.559</span><span style="color:#0087FF">]─[</span><span style="color:#D787FF">yzn</span><span style="color:#5FFF87">@</span><span style="color:#D787FF">DESKTOP-HQOPQI7</span><span style="color:#0087FF">]</span> <span style="color:#5CFF94">✓</span>
+<span style="color:#0087FF">└─[</span><span style="color:#FFFFFF">~</span><span style="color:#0087FF">]</span>
+<span style="color:#D787FF">$</span> <span style="color:#16C60C">Get-NetRoute</span><span style="color:#CCCCCC"> -DestinationPrefix </span><span style="color:#F9F1A5">'0.0.0.0/0'</span>
+<span style="color:#16C60C">ifIndex DestinationPrefix NextHop       RouteMetric ifMetric PolicyStore</span>
+<span style="color:#16C60C">------- ----------------- ------------- ----------- -------- -----------</span>
+<span style="color:#CCCCCC">23      0.0.0.0/0         10.147.48.246           0       10 ActiveStore</span>
+<span style="color:#CCCCCC">71      0.0.0.0/0         192.168.0.1             0       35 ActiveStore</span></pre>
+{{< /raw >}}
 
-接口跃点为 10 的 iSecSP 优先出网。
+接口跃点为 10 的 ifIndex 23（iSecSP）优先出网。
 
 ## 设置
 

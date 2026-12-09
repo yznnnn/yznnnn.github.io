@@ -103,12 +103,59 @@ OpenCV 自带一个版本小工具，直接运行：
 opencv_version
 ```
 
-<div style="background:#0d1117;border-radius:8px;padding:14px 18px;font-family:Consolas,monospace;line-height:1.7;">
-  <div><span style="color:#3FB950">yzn@ubuntu</span><span style="color:#8B949E">:</span><span style="color:#0087FF">~</span><span style="color:#8B949E">$</span> <span style="color:#FFFFFF">opencv_version</span></div>
-  <div><span style="color:#FFFFFF">4.8.0</span></div>
+<div style="background:#282A36;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:Consolas,monospace;line-height:1.7;">
+  <div style="white-space:nowrap;"><span style="color:#0087FF">┌─[</span><span style="color:#D7D787">2026-12-09 10:47:08.132</span><span style="color:#0087FF">]─[</span><span style="color:#D787FF">root</span><span style="color:#69FF94">@</span><span style="color:#D787FF">da265d086262</span><span style="color:#0087FF">]</span> <span style="color:#69FF94">✓</span></div>
+  <div style="white-space:nowrap;"><span style="color:#0087FF">└─[</span><span style="color:#F8F8F2">~</span><span style="color:#0087FF">]</span></div>
+  <div style="white-space:nowrap;"><span style="color:#D787FF">#</span> <span style="color:#F8F8F2">opencv_version</span></div>
+  <div style="white-space:nowrap;"><span style="color:#F8F8F2">4.8.0</span></div>
 </div>
 
-输出 `4.8.0` 就说明安装成功。写 C++ 项目时直接 `find_package(OpenCV REQUIRED)` 就能找到库——CMake 配置文件已装在 `/usr/local/lib/cmake/opencv4` 下。
+输出 `4.8.0` 说明库已就位。再写个最小 C++ 程序走一遍 `find_package` 链路，工程就两个源文件，`build/` 由 CMake 生成：
+
+{{< file-tree >}}
+- name: ocv-test
+  type: dir
+  children:
+    - name: CMakeLists.txt
+      type: file
+    - name: main.cpp
+      type: file
+    - name: build
+      type: dir
+      children:
+        - name: ocv-test
+          type: file
+{{< /file-tree >}}
+
+```cpp {title="main.cpp"}
+#include <opencv2/core.hpp>
+#include <iostream>
+
+int main() {
+    std::cout << CV_VERSION << std::endl;
+}
+```
+
+```cmake {title="CMakeLists.txt"}
+cmake_minimum_required(VERSION 3.10)
+project(ocv-test)
+find_package(OpenCV REQUIRED)
+add_executable(ocv-test main.cpp)
+target_link_libraries(ocv-test ${OpenCV_LIBS})
+```
+
+```bash
+cmake -B build -S . && cmake --build build && ./build/ocv-test
+```
+
+<div style="background:#282A36;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:Consolas,monospace;line-height:1.7;">
+  <div style="white-space:nowrap;"><span style="color:#0087FF">┌─[</span><span style="color:#D7D787">2026-12-09 10:52:41.704</span><span style="color:#0087FF">]─[</span><span style="color:#D787FF">root</span><span style="color:#69FF94">@</span><span style="color:#D787FF">da265d086262</span><span style="color:#0087FF">]</span> <span style="color:#69FF94">✓</span></div>
+  <div style="white-space:nowrap;"><span style="color:#0087FF">└─[</span><span style="color:#F8F8F2">~/ocv-test</span><span style="color:#0087FF">]</span></div>
+  <div style="white-space:nowrap;"><span style="color:#D787FF">#</span> <span style="color:#F8F8F2">./build/ocv-test</span></div>
+  <div style="white-space:nowrap;"><span style="color:#F8F8F2">4.8.0</span></div>
+</div>
+
+程序编译链接成功并打印出版本，头文件、库和 CMake 配置就都验证到了。写 C++ 项目时直接 `find_package(OpenCV REQUIRED)` 就能找到库——CMake 配置文件已装在 `/usr/local/lib/cmake/opencv4` 下。
 
 {{< admonition warning "pkg-config 查不到不是坏了" >}}
 OpenCV 4.x 默认不生成 pkg-config 文件（`OPENCV_GENERATE_PKGCONFIG` 默认 OFF），`pkg-config --modversion opencv4` 会报 not found，这不代表安装失败；确实需要 `.pc` 文件的话，在 CMake 配置时加 `-D OPENCV_GENERATE_PKGCONFIG=ON`。
