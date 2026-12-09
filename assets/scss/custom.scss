@@ -423,8 +423,42 @@ main.fi-container > aside.aside-collection:not(:empty) {
   margin-bottom: 0;
 }
 
-// 顶部标签：post-included-in.html（覆盖主题）渲染在标题下方元信息行，
+// ===== 文章页元信息（post-meta）重排 =====
+// 主题默认把「作者 · 收录于 · 标签」与「日期 · 字数 · 阅读时长」以 &nbsp; 硬连成两行
+// 小字，项间无分隔、图标与文字同权重，视觉上黏成一团（single.html 覆盖版已重排为
+// 两行语义分组：第一行作者+时间+字数+阅读时长，第二行收录于+标签）。
+// 此处提供统一的排版：项与项之间以「·」衔接（与 footer .footer-legal::after 同风格）、
+// 间距统一、图标弱化一档让位给文字；行容器改 flex-wrap，窄屏换行时 · 随项走，
+// 行首不悬空分隔符。作用域限定 .post-meta-line（文章页覆盖模板的行容器）——
+// 首页 summary 卡片的 .post-meta 无此包裹结构，不受影响，维持原排版。
+.post-meta .post-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25rem;
+  row-gap: 0.25rem;
+
+  // 两行语义群组之间的呼吸感
+  & + .post-meta-line {
+    margin-block-start: 0.5em;
+  }
+
+  // 项间 · 分隔：仅作用于直接子项，嵌套 span（链接、标签）不受影响
+  > span + span::before {
+    content: '·';
+    margin-inline-end: 0.25rem;
+    color: fi-var(global-font-quaternary-color);
+  }
+
+  // 图标弱化一档：icon 是装饰性元素，颜色随文字但更浅
+  i {
+    color: fi-var(global-font-tertiary-color);
+  }
+}
+
+// 顶部标签：post-included-in.html（覆盖主题）渲染在元信息第二行「归类群组」，
 // 复用主题 footer .post-tags 的排版约定——单标签不换行、逗号分隔；
+// 标签组与收录于组之间的 · 分隔由上方 .post-meta-line 规则提供；
 // 链接配色由主题 .post-meta 的 @include link 规则自动覆盖
 .post-meta .post-tags-inline {
   .post-tag {
@@ -624,6 +658,14 @@ footer .footer-legal::after {
   // 亮色模式下打印可保留等宽字体结构色）
   body :is(h1, h2, h3, h4, h5, h6, p, li, td, th, caption, figcaption, dd, dt, summary, a, blockquote, .post-meta, .single-title) {
     color: #000 !important;
+  }
+
+  // 元信息的图标弱化色与 · 分隔符色（tertiary/quaternary 直接规则）打印复位为纯黑
+  .post-meta .post-meta-line {
+    i,
+    > span + span::before {
+      color: inherit;
+    }
   }
 
   // 代码块与表格容器退出卡片底色（三线表线条由固定亮色值派生，打印自然呈灰）

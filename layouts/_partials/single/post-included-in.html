@@ -1,12 +1,14 @@
 {{- /*
   Post categories and collections display partial.（覆盖主题 _partials/single/post-included-in.html）
 
-  在主题原逻辑之后追加「顶部标签」：把文章标签从底部 post-footer 提前到标题下方
-  元信息行（与作者、收录于同一行渲染，位于收录于之后）。
+  与主题的差异仅两点：去掉行首 &nbsp;（间距由 custom.scss 的 post-meta-line
+  flex 容器统一提供）；不再追加「顶部标签」块——标签改由 posts/single.html
+  在 meta 第二行直接渲染。此前用 `.Store.Get "showToc"` 区分文章页/卡片上下文，
+  但页面 Store 在整个构建期间持久存在，文章页先渲染后首页 summary 卡片
+  也会读到该键，守卫失效导致卡片标签与 post-footer 的 .post-tags 重复。
 
-  仅文章页渲染：以 `.Store.Get "showToc"` 是否被写入来区分上下文（该键只由
-  posts/single.html 在渲染 meta 前写入）。summary.html（首页/列表卡片）复用本
-  partial，卡片自身已在 post-footer 渲染 .post-tags，不加此判断会出现重复标签。
+  调用方：posts/single.html（覆盖版，meta 第二行）、summary.html（覆盖版，
+  卡片 meta 第三项）；卡片自身的标签由 summary.html 的 post-footer 渲染。
 */ -}}
 
 {{- $categories := slice -}}
@@ -36,26 +38,12 @@
 {{- if .Params.categories | or .Params.collections -}}
   <span class="post-included-in">
     {{- if not .Params.collections -}}
-      &nbsp;{{- dict "Categories" $categoriesStr | T "single.includedIn.categories" | safeHTML -}}
+      {{- dict "Categories" $categoriesStr | T "single.includedIn.categories" | safeHTML -}}
     {{- else if not .Params.categories -}}
-      &nbsp;{{- dict "Collections" $collectionStr | T "single.includedIn.collections" | safeHTML -}}
+      {{- dict "Collections" $collectionStr | T "single.includedIn.collections" | safeHTML -}}
     {{- else -}}
-      &nbsp;{{- dict "Categories" $categoriesStr "Collections" $collectionStr | T "single.includedIn.both" | safeHTML -}}
+      {{- dict "Categories" $categoriesStr "Collections" $collectionStr | T "single.includedIn.both" | safeHTML -}}
     {{- end -}}
   </span>
 {{- end -}}
-
-{{- /* 顶部标签（仅文章页）：markup 与主题 footer 的 .post-tags 一致，样式见 custom.scss */ -}}
-{{- if ne (.Store.Get "showToc") nil -}}
-  {{- $tagTerms := .GetTerms "tags" -}}
-  {{- if $tagTerms -}}
-    <span class="post-tags-inline">
-      {{- dict "Class" "fa-solid fa-tags me-1" | partial "plugin/icon.html" -}}
-      {{- range $tagTerms -}}
-        {{- $href := partial "function/escapeurl.html" .RelPermalink -}}
-        {{- $title := printf "%v - %v" (T "tags") .LinkTitle -}}
-        <a href="{{ $href }}" class="post-tag" title="{{ $title }}">{{ .LinkTitle }}</a>
-      {{- end -}}
-    </span>
-  {{- end -}}
-{{- end -}}
+{{- /* EOF */ -}}
