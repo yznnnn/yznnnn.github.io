@@ -46,6 +46,12 @@
       {{- end -}}
       <a href="{{ .RelPermalink }}">{{ cond (.Param "capitalize_titles") (title .Title) .Title }}</a>
     </h2>
+    {{- /* 草稿便签：右上角斜贴一张黄便签写「草稿」，仅 dev 预览（hugo server -D）
+      构建草稿时渲染，生产构建不含草稿。置于 h2 兄弟节点，以卡片纸张
+      （.summary position: relative）右上角为定位锚点 */ -}}
+    {{- if .Draft -}}
+      <span class="post-draft-badge">草稿</span>
+    {{- end -}}
 
     {{- /* Meta（覆盖主题：与文章页 post-meta 重排同步）
       单行 .post-meta-line flex 容器：作者 · 发布日期 · 收录于，项间 · 分隔、

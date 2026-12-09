@@ -32,6 +32,13 @@
         {{- end -}}
         <span>{{ $title }}</span>
       </h1>
+      {{- /* 草稿便签：右上角斜贴一张黄便签写「草稿」，仅 dev 预览（hugo server -D）
+        构建草稿时渲染，生产构建不含草稿。置于 h1 兄弟节点——h1 的 flipInX 入场动画
+        会以 transform 劫持 absolute 包含块，动画结束后定位才跳回纸张，
+        故不能作 h1 子节点 */ -}}
+      {{- if .Draft -}}
+        <span class="post-draft-badge">草稿</span>
+      {{- end -}}
 
       {{- /* Subtitle */ -}}
       {{- with .Params.subtitle -}}<p class="single-subtitle animate__animated animate__fadeIn">{{ . | $.RenderString }}</p>{{- end -}}

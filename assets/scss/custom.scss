@@ -175,6 +175,7 @@ $paper-shadow-hover: (
 );
 
 .home.posts .home-posts .summary {
+  position: relative; // 草稿便签的定位锚点
   background-color: fi-var(global-background-color);
   border: none;
   border-radius: 0;
@@ -703,5 +704,58 @@ footer .footer-legal::after {
 
   .single .content :is(h1, h2, h3, h4, h5, h6) {
     break-after: avoid;
+  }
+}
+
+// ===== 草稿便签（layouts/summary.html / layouts/posts/single.html 覆盖版渲染）=====
+// 仅 dev 预览（hugo server -D）构建草稿时出现；生产构建排除草稿，标记不会渲染。
+// 设计：「便利贴」——纸张右上角斜贴一张便签，手写体「草稿」二字居中，-3° 微倾
+// 模拟随手一贴。配色取陈年便签纸的暖沙调（低饱和）：全站是冷灰纸感（白纸 + 石板
+// 蓝画布），高饱和的 canary 黄会跳出色系，降饱和后的暖沙色既保留「贴了张纸条」
+// 的物件感又不与整体争夺注意力；顶部一条渐隐胶痕带暗示粘贴位；灰调双层阴影
+// （接触影 + 环境影）让便签「贴」在纸面上。文字用站点手写体（霞鹜文楷）
+// 自然带笔迹感。absolute 不占布局、不拦截点击
+article.page.single {
+  position: relative; // 便签的定位锚点
+}
+
+.post-draft-badge {
+  --note: 76px; // 便签边长（卡片/窄屏各自收档）
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  right: 8px;
+  width: var(--note);
+  height: var(--note);
+  display: grid;
+  place-items: center;
+  rotate: -3deg;
+  font-size: calc(var(--note) * 0.25);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em; // 补偿末字后的 letter-spacing 间隙，视觉居中
+  color: #6f5f3e; // 便签上的铅笔字：暖灰棕（低饱和，与沙色纸面同系）
+  background:
+    // 顶部胶条带：一条渐隐的胶痕，暗示「贴」的受力位
+    linear-gradient(180deg, rgba(140, 115, 70, 0.14) 0%, rgba(140, 115, 70, 0) 24%),
+    linear-gradient(180deg, #f4ebd9 0%, #eee3c8 45%, #e7d9b8 100%);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px light-dark(rgba(30, 41, 59, 0.22), rgba(0, 0, 0, 0.55)),
+    0 5px 14px light-dark(rgba(30, 41, 59, 0.16), rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+  user-select: none;
+}
+
+// 首页卡片纸面比正文纸张小，便签收一档
+.home.posts .home-posts .summary {
+  --note: 62px;
+}
+
+// 窄屏再收一档
+@include media('sm', 'down') {
+  .post-draft-badge {
+    --note: 54px;
   }
 }
