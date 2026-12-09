@@ -19,7 +19,7 @@ categories:
 
 ```bash
 sudo apt update && sudo apt install -y \
-build-essential cmake git pkg-config \
+build-essential cmake git \
 libgtk2.0-dev \
 libavcodec-dev libavformat-dev libswscale-dev \
 python3-dev python3-numpy \
@@ -156,7 +156,3 @@ cmake -B build -S . && cmake --build build && ./build/ocv-test
 </div>
 
 程序编译链接成功并打印出版本，头文件、库和 CMake 配置就都验证到了。写 C++ 项目时直接 `find_package(OpenCV REQUIRED)` 就能找到库——CMake 配置文件已装在 `/usr/local/lib/cmake/opencv4` 下。
-
-{{< admonition warning "pkg-config 查不到不是坏了" >}}
-OpenCV 4.x 默认不生成 pkg-config 文件（`OPENCV_GENERATE_PKGCONFIG` 默认 OFF），`pkg-config --modversion opencv4` 会报 not found，这不代表安装失败；确实需要 `.pc` 文件的话，在 CMake 配置时加 `-D OPENCV_GENERATE_PKGCONFIG=ON`。
-{{< /admonition >}}
