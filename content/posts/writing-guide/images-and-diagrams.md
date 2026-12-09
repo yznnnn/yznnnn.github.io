@@ -62,4 +62,4 @@ pie title 写作指南文章占比
 
 ---
 
-更多图表类型见 [FixIt 图表支持](https://fixit.lruihao.cn/zh-cn/docs/content-management/diagrams-support/) 与 [ECharts 交互图表](/posts/echarts-charts/) 一文。
+更多图表类型见 [FixIt 图表支持](https://fixit.lruihao.cn/zh-cn/docs/content-management/diagrams-support/) 与 [ECharts 交互图表](/posts/writing-guide/echarts-charts/) 一文。

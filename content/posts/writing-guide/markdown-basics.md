@@ -43,7 +43,7 @@ FixIt 写作指南的第一篇：基础 Markdown 排版能力，包含标题层�
 
 ### 链接与引用
 
-[外部链接](https://fixit.lruihao.cn/zh-cn/)与[站内链接](/posts/math-formulas/)可以混用；引用块适合摘录：
+[外部链接](https://fixit.lruihao.cn/zh-cn/)与[站内链接](/posts/writing-guide/math-formulas/)可以混用；引用块适合摘录：
 
 > 引用文字：简洁、优雅且高效的 Hugo 主题。
 
@@ -128,4 +128,4 @@ Emoji 表情：:tada: :rocket: :cat: :coffee:（站点已开启 `enableEmoji`，
 
 ---
 
-以上是基础语法。更多能力见后续文章：[数学公式](/posts/math-formulas/)、[代码块增强](/posts/code-blocks/) 等。
+以上是基础语法。更多能力见后续文章：[数学公式](/posts/writing-guide/math-formulas/)、[代码块增强](/posts/writing-guide/code-blocks/) 等。

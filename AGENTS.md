@@ -1,6 +1,6 @@
 ## 内容写作纪律
 
-- **写作时优先使用「写作指南」合集演示的写法**：新文章优先复用 `content/posts/` 中「写作指南」合集（math-formulas、code-blocks、content-containers、images-and-diagrams、echarts-charts、timeline-and-typeit、file-tree-demo、markdown-basics、html-and-style）已演示的语法与 shortcode——如提示用 admonition/Alert、图表用 Mermaid/ECharts、公式与多行环境遵循 math-formulas 的写法，保持全站风格一致；合集未覆盖的能力先补一篇指南文再使用。
+- **写作时优先使用「写作指南」合集演示的写法**：新文章优先复用 `content/posts/writing-guide/` 中「写作指南」合集（math-formulas、code-blocks、content-containers、images-and-diagrams、echarts-charts、timeline-and-typeit、file-tree-demo、markdown-basics、html-and-style）已演示的语法与 shortcode——如提示用 admonition/Alert、图表用 Mermaid/ECharts、公式与多行环境遵循 math-formulas 的写法，保持全站风格一致；合集未覆盖的能力先补一篇指南文再使用。
 - **front matter 的 date 不得晚于当前时间**：写文章前先取当前时间（`Get-Date`），date 填当前时刻之前的时间——Hugo 默认不构建"未来"的文章（`buildFuture` 未开启），date 晚于当前时间会导致文章不显示在页面上。
 - **摘要保持纯文字**：`<!--more-->` 之前的摘要不放代码块、演示组件等富内容，用一句话文字描述；示例与演示都放正文。
 - **效果演示用带色 HTML 而非代码块**：终端、界面等"渲染效果"优先用原生 HTML 或 `raw`/`style` shortcode 呈现真实配色（写法见「写作指南」的 html-and-style），不要用 text 代码块代替。
