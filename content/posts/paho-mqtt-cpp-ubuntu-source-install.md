@@ -1,6 +1,7 @@
 ---
 title: Ubuntu 24.04 源码安装 Paho MQTT C++
 date: 2026-12-09T11:43:00+08:00
+draft: true
 tags:
   - Ubuntu 24.04
   - MQTT

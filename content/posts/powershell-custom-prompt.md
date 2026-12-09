@@ -1,6 +1,7 @@
 ---
 title: PowerShell 自定义终端提示符样式
 date: 2026-12-09T09:50:00+08:00
+draft: true
 tags:
   - PowerShell
   - 终端
