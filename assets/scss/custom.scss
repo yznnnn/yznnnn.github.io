@@ -715,6 +715,21 @@ footer .footer-legal::after {
   text-align: justify;
 }
 
+// ===== 导语（standfirst / deck）=====
+// 「<!--more-->」前的摘要段是文章的提要，印刷品惯例须与正文视觉分离
+// （standfirst：distinct from running text）。方案：杂志 deck 式——不加任何线
+// （提要栏 hairline 方案被否「分割线好丑」），不加首字下沉（被否「太丑」），
+// 区分只交给排版维度：字号比正文大一档、行距放宽、与正文深间隔；
+// 墨色用正文字色（次级墨被否「太浅」，墨量交给字号与行距去稀释，不再降色阶）。
+// 选择器依赖「摘要纪律」（AGENTS.md：每篇 <!--more--> 前必有一句话摘要段），
+// 即 .content 的第一个段落恒为导语；普通正文段落不命中
+.single .content > p:first-of-type {
+  margin-block: 0 1.75rem; // 底部深间隔：deck 惯例，导语与正文的间距大于段间距
+  font-size: 1.1em;
+  line-height: 1.9;
+  color: fi-var(global-font-color);
+}
+
 // 孤行孤字控制（clreq 7.1.2）：段落首/末行不得单独落在页/栏边缘
 // （屏幕分栏几乎不触发，主要为打印分页服务）
 .single .content > p {
