@@ -10,7 +10,7 @@ collections:
   - 写作指南
 ---
 
-站点已开启 Goldmark 的 `unsafe` 渲染（`markup.toml` 中 `unsafe = true`），Markdown 里可以直接写原生 HTML。配合 FixIt 的 `raw` 与 `style` 两个扩展 shortcode，可以在文章中嵌入 Markdown 无法表达的排版与配色。
+站点已开启 Goldmark unsafe 渲染，Markdown 可直接写原生 HTML，配合 FixIt 的 raw 与 style 两个扩展 shortcode，嵌入 Markdown 无法表达的排版与配色。
 
 <!--more-->
 

@@ -9,7 +9,7 @@ collections:
   - 写作指南
 ---
 
-两类"动"的内容：`timeline` shortcode 展示时间线，`typeit` shortcode 基于 [TypeIt](https://typeitjs.com/) 提供打字动画。
+两类「动」的内容：timeline shortcode 展示时间线，typeit shortcode 基于 TypeIt 提供打字动画。
 
 <!--more-->
 

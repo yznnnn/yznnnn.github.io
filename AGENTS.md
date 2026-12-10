@@ -2,7 +2,7 @@
 
 - **写作时优先使用「写作指南」合集演示的写法**：新文章优先复用 `content/posts/writing-guide/` 中「写作指南」合集（math-formulas、code-blocks、content-containers、images-and-diagrams、echarts-charts、timeline-and-typeit、file-tree-demo、markdown-basics、html-and-style）已演示的语法与 shortcode——如提示用 admonition/Alert、图表用 Mermaid/ECharts、公式与多行环境遵循 math-formulas 的写法，保持全站风格一致；合集未覆盖的能力先补一篇指南文再使用。
 - **front matter 的 date 不得晚于当前时间**：写文章前先取当前时间（`Get-Date`），date 填当前时刻之前的时间——Hugo 默认不构建"未来"的文章（`buildFuture` 未开启），date 晚于当前时间会导致文章不显示在页面上。
-- **摘要保持纯文字**：`<!--more-->` 之前的摘要不放代码块、演示组件等富内容，用一句话文字描述；示例与演示都放正文。
+- **摘要一句话纯文字，50~80 字为宜、100 字封顶**：`<!--more-->` 之前写一句话摘要，句式为「背景/动机（可省）+ 这篇做什么」，不展开正文细节（三行布局、逐项配色、参数清单等演示细节属于正文）；彻底纯文字——不放代码块、演示组件，也不用行内 code span 与任何链接；风格基准参照「写作指南」合集各篇摘要；示例与演示都放正文。
 - **效果演示用带色 HTML 而非代码块**：终端、界面等"渲染效果"优先用原生 HTML 或 `raw`/`style` shortcode 呈现真实配色（写法见「写作指南」的 html-and-style），不要用 text 代码块代替。
 - **带色终端的多列对齐必须用 `<pre>` 容器**：`npm run build` 带 `--minify`，会把普通元素（含 `white-space:pre` 的 div）里的连续空格折叠成一个，div + `white-space:nowrap` 根本保不住列对齐（dev server 无 `--minify` 所以本地看不出差异）；对齐需求要用真实的 `<pre>` 元素装各行（minifier 保留 pre 内空白），行内配色仍用 span（写法见 windows-route-metric）。
 - **安装/配置类文章的验证章节实际跑 Demo**：不用 pkg-config 查版本这类旁证，写一个可直接复制的最小测试程序实际运行验证——先给测试工程文件树（`file-tree` shortcode 内联模式，含 CMake 生成的 `build/`），再贴最小源码与构建命令，运行结果用带色 HTML 终端呈现真实提示符与输出（写法见 paho-mqtt-cpp-ubuntu-source-install、opencv-ubuntu-source-install）；正文里的说明性文字能下放到代码注释的就下放。

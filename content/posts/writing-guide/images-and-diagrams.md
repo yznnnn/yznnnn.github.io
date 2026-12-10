@@ -9,7 +9,7 @@ collections:
   - 写作指南
 ---
 
-`image` shortcode 负责图片展示（多尺寸 WebP、懒加载、灯箱预览），Mermaid 负责各类图表（流程图、时序图、饼图等），两者都适配暗黑模式。
+image shortcode 负责图片展示（多尺寸 WebP、懒加载、灯箱预览），Mermaid 负责流程图、时序图等图表，两者都适配暗黑模式。
 
 <!--more-->
 

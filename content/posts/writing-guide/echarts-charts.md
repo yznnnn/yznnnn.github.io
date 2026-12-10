@@ -9,7 +9,7 @@ collections:
   - 写作指南
 ---
 
-`echarts` shortcode / 代码围栏基于 [ECharts](https://echarts.apache.org/) 提供交互式数据可视化，直接以 JSON、YAML 或 TOML 书写图表配置，主题自动适配明暗模式。
+echarts shortcode 与代码围栏基于 ECharts 提供交互式数据可视化，直接以 JSON、YAML 或 TOML 书写图表配置，主题自动适配明暗模式。
 
 <!--more-->
 

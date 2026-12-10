@@ -9,7 +9,7 @@ collections:
   - 写作指南
 ---
 
-组织正文的四类容器：`admonition` 提示容器、Alert 警示块、`details` 折叠面板与 `tabs` 标签页。
+组织正文的四类容器：admonition 提示容器、Alert 警示块、details 折叠面板与 tabs 标签页。
 
 <!--more-->
 

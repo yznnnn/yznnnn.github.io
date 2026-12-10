@@ -9,7 +9,7 @@ tags:
   - 美化
 ---
 
-在 Ubuntu 上不需要 oh-my-posh、starship 之类的主题工具，一段写在 `~/.bashrc` 里的 `PS1` 定义就能实现双行带时间戳的彩色提示符：第一行是「边框─[时间戳]─[用户名@主机名]」加表示上一条命令成败的 ✓ / ✗，第二行显示当前路径，第三行等待输入。方括号与边框亮蓝、时间戳金黄、用户名与主机淡紫、路径白色——与 [PowerShell 自定义终端提示符样式](/posts/powershell-custom-prompt/) 一文中的 Windows 版同款风格。
+在 Ubuntu 上不借助主题工具，一段写入 ~/.bashrc 的 PS1 定义就能实现双行彩色提示符，带时间戳与命令成败标记，风格与 Windows 版 PowerShell 一致。
 
 <!--more-->
 

@@ -9,7 +9,7 @@ collections:
   - 写作指南
 ---
 
-`file-tree` shortcode 渲染交互式文件树，支持四种数据源：内联内容、页面资源 / assets 数据文件、`data/filetree/` 数据目录、真实文件系统扫描（优先级从高到低，失败自动降级）。
+file-tree shortcode 渲染交互式文件树，支持内联内容、数据文件、数据目录与真实文件系统扫描四种数据源，优先级从高到低，失败自动降级。
 
 <!--more-->
 
