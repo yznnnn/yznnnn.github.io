@@ -715,6 +715,38 @@ footer .footer-legal::after {
   text-align: justify;
 }
 
+// ===== jyywiki 版式（行距 / 段距 / 标题距 / 段首缩进）=====
+// 基准与 jyywiki.cn 讲义版式对齐（2026-12-10 浏览器实测，其基准 16px 与本站一致）：
+// 正文行距 1.625（26px/16px）；段距 p 上下 4px（总 8px）；
+// 章节标题上方 28px（jyywiki 用 h2 padding-top 24px + 前段 margin 4px，此处
+// 以 margin-block-start 1.75rem 折叠出同值）、下方 12px（其 h2 padding-bottom
+// 8px + 后段 margin 4px，此处 margin-block-end 0.75rem 折叠出同值）；
+// 段首缩进 2em，仅导语（first-of-type）不缩
+.single .content {
+  line-height: 1.625; // 无单位值，列表等子孙自然继承同一行距律
+}
+
+.single .content p {
+  margin-block: 0.25rem;
+}
+
+.single .content > p {
+  text-indent: 2em;
+
+  // 图/视频独立成段的（居中展示）不缩进
+  &:has(> img, > video) {
+    text-indent: 0;
+  }
+}
+
+.single .content > p:first-of-type {
+  text-indent: 0; // 导语是提要块，不参与段首缩进
+}
+
+.single .content .heading-element {
+  margin-block: 1.75rem 0.75rem;
+}
+
 // ===== 导语（standfirst / deck）=====
 // 「<!--more-->」前的摘要段是文章的提要，印刷品惯例须与正文视觉分离
 // （standfirst：distinct from running text）。方案：杂志 deck 式——不加任何线
