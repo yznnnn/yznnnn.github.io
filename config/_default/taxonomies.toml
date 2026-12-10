@@ -4,7 +4,9 @@
 # -------------------------------------------------------------------------------------
 
 _merge = "shallow"
-category = "categories"
+# 站点只用合集与标签两套体系；置空以覆盖主题 [taxonomies] 里的 category 定义，
+# 否则 shallow 合并会保留主题的 category = "categories"，继续生成 /categories/ 归档页
+category = ""
 tag = "tags"
 collection = "collections"
 # Enables `/authors/<name>/` archive pages for the page-level `authors` front matter field.

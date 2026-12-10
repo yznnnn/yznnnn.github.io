@@ -32,17 +32,17 @@ type = ""
 divided = false
 
 [[main]]
-identifier = "categories"
+identifier = "collections"
 parent = ""
 pre = ""
 post = ""
-name = "分类"
-url = "categories/"
+name = "合集"
+url = "collections/"
 title = ""
 weight = 2
 
 [main.params]
-icon = "fa-solid fa-folder-tree"
+icon = "fa-solid fa-layer-group"
 
 [[main]]
 identifier = "tags"

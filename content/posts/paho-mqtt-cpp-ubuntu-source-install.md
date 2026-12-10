@@ -7,8 +7,6 @@ tags:
   - MQTT
   - Paho
   - 源码编译
-categories:
-  - Linux
 ---
 
 Paho MQTT C++ 是 Eclipse 官方的 MQTT 客户端库，apt 仓库里没有对应的开发包，要从源码编译。这篇记录我趟过的路：装依赖、克隆源码与子模块、CMake 配置、编译安装，最后写个小程序验证。

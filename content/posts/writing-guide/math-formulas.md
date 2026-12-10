@@ -6,8 +6,6 @@ tags:
   - FixIt
   - KaTeX
   - 数学
-categories:
-  - 演示
 collections:
   - 写作指南
 ---

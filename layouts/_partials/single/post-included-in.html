@@ -1,27 +1,14 @@
 {{- /*
-  Post categories and collections display partial.（覆盖主题 _partials/single/post-included-in.html）
+  Post collections display partial.（覆盖主题 _partials/single/post-included-in.html）
 
-  与主题的差异仅两点：去掉行首 &nbsp;（间距由 custom.scss 的 post-meta-line
-  flex 容器统一提供）；不再追加「顶部标签」块——标签改由 posts/single.html
-  在 meta 第二行直接渲染。此前用 `.Store.Get "showToc"` 区分文章页/卡片上下文，
-  但页面 Store 在整个构建期间持久存在，文章页先渲染后首页 summary 卡片
-  也会读到该键，守卫失效导致卡片标签与 post-footer 的 .post-tags 重复。
+  站点已移除 categories 分类体系（2026-12-10），仅渲染合集归属；主题原版
+  的 categories 分支随之不再需要。与主题的差异仅两点：去掉行首 &nbsp;
+  （间距由 custom.scss 的 post-meta-line flex 容器统一提供）；不再追加
+  「顶部标签」块——标签改由 posts/single.html 在 meta 第二行直接渲染。
 
   调用方：posts/single.html（覆盖版，meta 第二行）、summary.html（覆盖版，
   卡片 meta 第三项）；卡片自身的标签由 summary.html 的 post-footer 渲染。
 */ -}}
-
-{{- $categories := slice -}}
-{{- range .GetTerms "categories" -}}
-  {{- $categories = $categories | append (
-    printf `<a href="%v" class="post-category" title="%v">%v %v</a>`
-    (partial "function/escapeurl.html" .RelPermalink)
-    (printf "%v - %v" (T "category") .LinkTitle)
-    (dict "Class" "fa-regular fa-folder" | partial "plugin/icon.html")
-    .LinkTitle
-  ) -}}
-{{- end -}}
-{{- $categoriesStr := delimit $categories "&ensp;" -}}
 
 {{- $collections := slice -}}
 {{- range .GetTerms "collections" -}}
@@ -35,15 +22,9 @@
 {{- end -}}
 {{- $collectionStr := delimit $collections "&ensp;" -}}
 
-{{- if .Params.categories | or .Params.collections -}}
+{{- if .Params.collections -}}
   <span class="post-included-in">
-    {{- if not .Params.collections -}}
-      {{- dict "Categories" $categoriesStr | T "single.includedIn.categories" | safeHTML -}}
-    {{- else if not .Params.categories -}}
-      {{- dict "Collections" $collectionStr | T "single.includedIn.collections" | safeHTML -}}
-    {{- else -}}
-      {{- dict "Categories" $categoriesStr "Collections" $collectionStr | T "single.includedIn.both" | safeHTML -}}
-    {{- end -}}
+    {{- dict "Collections" $collectionStr | T "single.includedIn.collections" | safeHTML -}}
   </span>
 {{- end -}}
 {{- /* EOF */ -}}

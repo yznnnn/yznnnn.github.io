@@ -6,8 +6,6 @@ tags:
   - FixIt
   - HTML
   - 样式
-categories:
-  - 演示
 collections:
   - 写作指南
 ---

@@ -5,8 +5,6 @@ tags:
   - 演示
   - FixIt
   - 文件树
-categories:
-  - 演示
 collections:
   - 写作指南
 ---

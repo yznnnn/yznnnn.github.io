@@ -6,8 +6,6 @@ tags:
   - Ubuntu 24.04
   - OpenCV
   - 源码编译
-categories:
-  - Linux
 ---
 
 在 Ubuntu 24.04 上用 apt 装到的 OpenCV 往往版本偏旧，想要指定的版本就得从源码编译。这篇记录我趟过的路：装依赖、克隆 4.8.0 源码与 contrib 模块、CMake 配置、编译安装，最后验证版本。

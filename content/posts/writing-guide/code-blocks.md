@@ -5,8 +5,6 @@ tags:
   - 演示
   - FixIt
   - 代码块
-categories:
-  - 演示
 collections:
   - 写作指南
 ---
