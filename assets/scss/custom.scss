@@ -482,12 +482,45 @@ article.page.single .single-title {
 }
 
 // 左下角墨迹校准：#content 自带 margin-bottom 16px（与末元素 margin 折叠），
-// 加行盒下缘空白，会在底边距之外再叠加 ~19px 的「虚留白」，使实际底部墨迹
-// 深度不可预测。负 margin 抵消（-0.97rem ≈ -15.5px，截图像素实测标定）后，
-// 末行字形距纸张下缘 ≈67px：刻意大于左右 49px——与 4rem 底边距共同构成
-// 书籍「下重上轻」的版心比例，而非四角对称
+// 加行盒下缘空白，会在底边距之外再叠加 ~19px 的「虚留白」。负 margin 抵消
+// （-0.97rem ≈ -15.5px，截图像素实测标定）后，正文与落款之间的间距不再被
+// 这笔虚留白污染，落款的 margin-block-start 成为唯一间距来源；
+// 纸张底部墨迹已改由落款末行收笔（.post-colophon，距下缘 ≈67px）
 article.page.single .content > :last-child {
   margin-block-end: -0.97rem;
+}
+
+// ===== 文章落款（footer.html 覆盖版渲染）=====
+// 打印风收笔：作者名 + 初稿/修订两行中文日期，右对齐压在纸张右下角，
+// 与书信落款同构。颜色从正文字色派生（作者名次级字色、日期三级字色），
+// 明暗模式自动切换；字号收档让位给正文墨迹，落款是纸上的小字注脚而非第二正文。
+// 底部墨迹校准：日期行不设下外距，行盒下缘 ~2-3px 的自然虚白正好让
+// 末行字形距纸张下缘 ≈67px（4rem 底边距 + 3px 虚白），与正文末行校准目标一致；
+// 与正文末段的间距由 margin-block-start 单独控制（#content 的 margin-bottom
+// 已被 content > :last-child 的负 margin 归零），落一行的呼吸感
+article.page.single .post-colophon {
+  margin-block-start: 2.5rem;
+
+  // 三行各占一行、右对齐成阶梯：span 是行内元素，text-align: right
+  // 只能把整条流内行压右，压不出三行落款，必须显式块级化
+  text-align: right;
+
+  .colophon-author,
+  .colophon-date {
+    display: block;
+  }
+
+  .colophon-author {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: fi-var(global-font-secondary-color);
+  }
+
+  .colophon-date {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: fi-var(global-font-tertiary-color);
+  }
 }
 
 // ===== 底部栏 =====
@@ -657,7 +690,7 @@ footer .footer-legal::after {
 
   // 正文骨架文字一律纯黑（链接同黑；.content 内的代码语法高亮 span 不在此列，
   // 亮色模式下打印可保留等宽字体结构色）
-  body :is(h1, h2, h3, h4, h5, h6, p, li, td, th, caption, figcaption, dd, dt, summary, a, blockquote, .post-meta, .single-title) {
+  body :is(h1, h2, h3, h4, h5, h6, p, li, td, th, caption, figcaption, dd, dt, summary, a, blockquote, .post-meta, .single-title, .post-colophon, .post-colophon span) {
     color: #000 !important;
   }
 

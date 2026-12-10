@@ -45,27 +45,12 @@
     </div>
 
     {{- /* Meta（覆盖主题：两行重排分组，项间分隔与间距由 custom.scss 提供）
-      第一行「上下文群组」：作者 · 发布日期 · 更新日期 · 字数 · 阅读时长（· 访问/评论统计）
+      第一行「时间群组」（作者 · 发布日期 · 更新日期）已随落款移至纸张末尾
+      （footer.html 覆盖版渲染 .post-colophon），仅剩：字数 · 阅读时长（· 访问/评论统计）
       第二行「归类群组」：收录于 · 标签
       主题原版以 &nbsp; 硬连所有项，此处全部移除，间距统一交给 CSS */ -}}
     <div class="post-meta">
       <div class="post-meta-line">
-        {{- partial "single/post-author.html" . -}}
-        {{- with .PublishDate | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
-          <span title="{{ dict "Date" ("2006-01-02 15:04:05" | $.PublishDate.Format) | T "single.publishedOnDate" }}">
-            {{- dict "Class" "fa-solid fa-calendar-days me-1" | partial "plugin/icon.html" -}}
-            {{- printf `<time datetime="%v">%v</time>` . . | safeHTML -}}
-          </span>
-        {{- end -}}
-        {{- if (ne .Lastmod.Unix .PublishDate.Unix) | and (.Param "show_lastmod") -}}
-          {{- with .Lastmod | dateFormat (.Site.Params.date_format | default "2006-01-02") -}}
-            <span title="{{ dict "Date" ("2006-01-02 15:04:05" | $.Lastmod.Format) | T "single.updatedOnDate" }}">
-              {{- dict "Class" "fa-regular fa-calendar-check me-1" | partial "plugin/icon.html" -}}
-              {{- /* 复用 i18n「更新于 {{.Date}}」，日期留空即得纯文字标签 */ -}}
-              {{- dict "Date" "" | T "single.updatedOnDate" -}}{{- printf `<time datetime="%v">%v</time>` . . | safeHTML -}}
-            </span>
-          {{- end -}}
-        {{- end -}}
         {{- if .Param "word_count" -}}
           <span title="{{ T "single.wordCount" .WordCount }}">
             {{- dict "Class" "fa-solid fa-pencil me-1" | partial "plugin/icon.html" -}}

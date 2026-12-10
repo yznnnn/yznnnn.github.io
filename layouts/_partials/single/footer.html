@@ -1,9 +1,25 @@
 {{- /*
-  覆盖主题 _partials/single/footer.html：整体置空。
+  覆盖主题 _partials/single/footer.html：文章落款。
 
-  文章底部不再渲染任何信息区与上一篇/下一篇导航（浏览器返回键、顶部导航、
-  归档/合集页已覆盖相关功能）。关联决策：
-  - 标签移至文章头部元信息行（见 post-included-in.html 覆盖）
-  - 更新日期/版权声明/原始文档链接/分享图标已删，关联配置
+  底部信息区与上一篇/下一篇导航不渲染（浏览器返回键、顶部导航、归档/合集页
+  已覆盖相关功能），仅渲染打印风「落款」：作者名 + 初稿/修订两行中文日期，
+  右对齐收笔于纸张末尾（样式见 custom.scss .post-colophon）。日期恒定两行——
+  创建 = 修改时也照常显示，格式统一，落款形态不随文章修订状态浮动。
+  关联决策：
+  - 作者/发布/更新日期从头部元信息行移出（posts/single.html 覆盖版第一行
+    仅剩字数与阅读时长）
+  - 版权声明/原始文档链接/分享图标已删，关联配置
     params.toml：license = ""、post_link.markdown = false、editor = ""、[share] enable = false
 */ -}}
+
+{{- $authors := partial "function/get-authors.html" . -}}
+{{- /* post-author.html 不再进头部元信息行，其 store 写入随之迁到这里，
+  保障 reward 等仍读取 .Store.Get "author" 的主题 partial 的取值契约 */ -}}
+{{- .Store.Set "authors" $authors -}}
+{{- .Store.Set "author" (index $authors 0) -}}
+
+<div class="post-colophon">
+  <span class="colophon-author">{{ (index $authors 0).name | default "Anonymous" }}</span>
+  <span class="colophon-date">{{ .PublishDate.Format "2006 年 01 月 02 日" }} 初稿</span>
+  <span class="colophon-date">{{ .Lastmod.Format "2006 年 01 月 02 日" }} 修订</span>
+</div>
