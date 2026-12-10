@@ -47,7 +47,8 @@
     {{- /* Meta（覆盖主题：两行重排分组，项间分隔与间距由 custom.scss 提供）
       第一行「时间群组」（作者 · 发布日期 · 更新日期）已随落款移至纸张末尾
       （footer.html 覆盖版渲染 .post-colophon），仅剩：字数 · 阅读时长（· 访问/评论统计）
-      第二行「归类群组」：收录于 · 标签
+      第二行「归类群组」：收录于 · 标签——标签仅在窄屏（<960px 右栏隐藏）显示，
+      md+ 由右栏卡片顶部标签眉行接管（aside-collection.html + custom.scss 媒体查询）
       主题原版以 &nbsp; 硬连所有项，此处全部移除，间距统一交给 CSS */ -}}
     <div class="post-meta">
       <div class="post-meta-line">

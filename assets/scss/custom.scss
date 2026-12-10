@@ -329,6 +329,62 @@ $paper-shadow-hover: (
   }
 }
 
+// ===== 右栏标签眉行（aside-collection.html 渲染）=====
+// 标签自头部元信息行迁入右栏卡片顶部常驻：归类信息（合集 Tab、标签眉行）聚到
+// 右栏一处，头部元信息只剩字数与阅读时长。图标与合集面板的 fa-bookmark 同一
+// 图标语言；标签文字用正文字色（注脚也要可读），逗号与图标弱化一档作背景层，
+// 形成「图标/标签/分隔符」三级墨色层次。眉行一律不带分隔线——分隔由后续
+// 元素自身的结构完成（双 Tab 卡片是 Tab 条的下划线，单面板卡片是加粗的
+// 目录/合集标题），全站卡片形态不随文章有无合集而漂移
+.aside-collection .aside-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25rem;
+  row-gap: 0.25rem;
+  padding-block-end: 0.6rem;
+  font-size: 0.85rem;
+
+  > i {
+    color: fi-var(global-font-tertiary-color);
+    margin-inline-end: 0.35em;
+  }
+
+  .aside-tag {
+    color: fi-var(global-font-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:not(:last-child)::after {
+      content: ',';
+      color: fi-var(global-font-tertiary-color);
+      margin-inline-start: 0.25rem;
+    }
+
+    &:hover {
+      color: fi-var(single-link-color);
+    }
+  }
+}
+
+// 宽屏头部标签退场：右栏眉行已接管标签，头部第二行仅剩收录于；
+// 断点取 md 'up'（≥960px）——主题在 ≤959.9px 隐藏右栏 aside
+// （_wrapper.scss media('sm','down') 编译为 max-width 959.9px，'down' 是
+// 「sm 档及以下」，与 md 'up' 正互补），隐藏线必须与 aside 可见线对齐，
+// 否则中间区间标签双显或全隐。无合集文章的第二行此时为空，整行折叠
+// 避免残留 0.5em 空隙。选择器带 .single 前缀（0,3,0）压过主题
+// .single .post-meta span 的 inline-block（0,2,1）。打印介质不激活屏幕
+// 宽度断点，标签经头部随纸张打印（右栏本就被打印隐藏）
+@include media('md', 'up') {
+  .single .post-meta .post-tags-inline {
+    display: none;
+  }
+
+  .single .post-meta .post-meta-line.post-meta-taxonomy:not(:has(.post-included-in)) {
+    display: none;
+  }
+}
+
 // 合集列表条目：竖条 '|' 换成书签图标（fa-bookmark，弱化色），传达「收录文章」语义；
 // 当前文章的书签变链接色；顺带取消竖条方案的 text-indent 缩进技巧，条目直接对齐卡片 padding。
 // 与主题同结构选择器（.collection-details .collection-content .collection-list），

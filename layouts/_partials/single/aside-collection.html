@@ -1,5 +1,6 @@
 {{- /*
-  右栏合并版（覆盖主题 aside-collection.html）：目录 + 合集 双 Tab 单卡片。
+  右栏合并版（覆盖主题 aside-collection.html）：标签眉行 + 目录/合集双 Tab 单卡片。
+  - 顶部标签眉行常驻（2026-12-10 自头部元信息行迁入，窄屏头部回落显示）
   - 纯 CSS 单选按钮切换（:checked ~ 兄弟选择器），无 JS 依赖，默认显示「目录」
   - 目录面板保留 #toc-auto / #toc-content-auto（主题 toc.ts 按这两个 id 初始化），
     容器用 div 而非 aside：主题「main 下无后续兄弟 aside 即隐藏」等规则会误伤嵌套 aside
@@ -11,6 +12,20 @@
 {{- $hasCollections := .Params.collections | and (.Param "collection_list") -}}
 
 <aside class="aside-collection animate__animated animate__fadeIn animate__faster" aria-label="{{ T "collections" }}">
+  {{- /* 标签眉行：卡片顶部常驻（不随 Tab 切换隐藏）。标签属于归类信息，从头部
+    元信息行（仅窄屏回落显示，见 posts/single.html）迁来 md+ 的右栏卡片；
+    无标签文章不渲染，卡片其余结构不变 */ -}}
+  {{- $tagTerms := .GetTerms "tags" -}}
+  {{- if $tagTerms -}}
+    <div class="aside-tags">
+      {{- dict "Class" "fa-solid fa-tags" | partial "plugin/icon.html" -}}
+      {{- range $tagTerms -}}
+        {{- $href := partial "function/escapeurl.html" .RelPermalink -}}
+        {{- $title := printf "%v - %v" (T "tags") .LinkTitle -}}
+        <a href="{{ $href }}" class="aside-tag" title="{{ $title }}">{{ .LinkTitle }}</a>
+      {{- end -}}
+    </div>
+  {{- end -}}
   {{- if $showToc -}}
     {{- $toc := dict "Page" . "Key" "toc" | partial "function/param.html" -}}
     <div class="aside-tabs">
