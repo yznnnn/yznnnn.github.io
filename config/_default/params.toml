@@ -1139,8 +1139,7 @@ image_preview = true
 # Number of columns for the home post list.
 # Available values: [1, 2]
 # 2 enables the horizontal two-column card layout on extra-large screens (>= 1440px).
-# 双列：宽屏下单列右侧过于空旷，两列卡片可提高首屏信息密度
-columns = 2
+columns = 1
 
 # Social configuration about the author.
 # Custom social links like the following.
