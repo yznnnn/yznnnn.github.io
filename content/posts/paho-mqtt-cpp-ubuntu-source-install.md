@@ -9,7 +9,8 @@ tags:
   - 源码编译
 ---
 
-apt 仓库里没有 Paho MQTT C++ 的开发包，这篇记录我从源码编译安装趟过的路：装依赖、克隆源码与子模块、CMake 配置、编译安装，最后写个小程序验证。
+在Ubuntu系统中，apt 仓库里没有 Paho MQTT C++ 的开发包，只能通过源码编译安装。
+本文以 `v1.4.1` 为例，完整介绍了依赖安装、编译与验证的全流程。
 
 <!--more-->
 
@@ -36,20 +37,27 @@ git clone https://github.com/eclipse/paho.mqtt.cpp.git
 cd paho.mqtt.cpp
 git checkout v1.4.1
 
+# 子模块锁定的是 v1.4.1 配套的 paho.mqtt.c（实测 v1.3.13），拉下来不用再手动对版本
 git submodule init
 git submodule update
+# git submodule status 可确认子模块状态
 ```
 
-`git submodule status` 可以确认子模块状态：`v1.4.1` 锁定的是与之配套的 `paho.mqtt.c` 提交（实测为 v1.3.13），`submodule update` 拉下来的就是正确版本，不用再手动对版本。
+{{< admonition tip "国内加速" >}}
+网络不稳时，给仓库 URL 加加速前缀：
 
-网络不稳时，URL 前面加 `https://ghfast.top/` 前缀走加速，参见 [Ubuntu 24.04 源码安装 OpenCV 4.8.0](/posts/opencv-ubuntu-source-install/) 的「国内加速」一节。
+```bash
+# 给 GitHub URL 加 ghfast 前缀转发
+git clone https://ghfast.top/https://github.com/eclipse/paho.mqtt.cpp.git
+```
+{{< /admonition >}}
 
 ## 编译安装
 
 ```bash {hl_lines=[1]}
 cmake -Bbuild -H. -DPAHO_WITH_MQTT_C=ON -DPAHO_BUILD_EXAMPLES=ON
-sudo cmake --build build/ --target install
-sudo ldconfig
+sudo cmake --build build/ --target install  # C++ 头文件进 /usr/local/include/mqtt，库进 /usr/local/lib（libpaho-mqttpp3.so.1.4.1、libpaho-mqtt3*.so.1.3.13），CMake 配置进 /usr/local/lib/cmake/PahoMqttCpp
+sudo ldconfig                               # 刷新动态链接器缓存，运行时才能找到这些 .so
 ```
 
 三个关键参数：
@@ -58,11 +66,8 @@ sudo ldconfig
 - `PAHO_BUILD_EXAMPLES=ON`：编译官方示例程序（`async_publish`、`ssl_publish` 等，会装进 `/usr/local/bin`）；
 - `-Bbuild -H.`：指定构建目录与源目录，这是 CMake 的旧式写法，新写法是 `cmake -S . -B build`。
 
-`cmake --build build/ --target install` 一条命令完成编译与安装：C++ 头文件进 `/usr/local/include/mqtt`，库进 `/usr/local/lib`（实测装了 C++ 的 `libpaho-mqttpp3.so.1.4.1` 与 C 的 `libpaho-mqtt3*.so.1.3.13`），CMake 配置文件进 `/usr/local/lib/cmake/PahoMqttCpp`；最后的 `ldconfig` 刷新动态链接器缓存，运行时才能找到这些 `.so` 文件。
-
 ## 验证
-
-安装得对不对，直接实际运行一个 Demo 说话。测试工程一共就两个源文件，`build/` 由 CMake 生成：
+通过一个简单 demo 直接验证安装是否成功。测试工程一共就两个源文件，`build/` 由 CMake 生成：
 
 {{< file-tree >}}
 - name: mqtt-test
