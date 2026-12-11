@@ -32,7 +32,7 @@ libjpeg-dev libpng-dev libtiff-dev libdc1394-dev
 - `build-essential cmake`：编译工具链；
 - `libgtk2.0-dev`：GUI 窗口支持，`imshow` 能弹窗靠它；
 - `libav*`、`libswscale`：FFmpeg 相关，负责视频读写；
-- `python3-dev python3-numpy`：生成 Python 绑定；
+- `python3-dev python3-numpy`：Python 绑定相关依赖；
 - `libtbb`：Intel 并行加速库；
 - `libjpeg / libpng / libtiff`：常见图片格式支持；
 - `libdc1394`：IEEE 1394 相机支持。
@@ -69,22 +69,23 @@ mkdir build && cd build
 cmake -D CMAKE_BUILD_TYPE=Release \
 -D CMAKE_INSTALL_PREFIX=/usr/local \
 -D OPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules \
--D BUILD_EXAMPLES=OFF ..
+-D BUILD_EXAMPLES=OFF \
+-D PYTHON3_NUMPY_INCLUDE_DIRS=/usr/lib/python3/dist-packages/numpy/core/include ..
 ```
 
-三个关键参数：
+参数解释：
 
 - `CMAKE_BUILD_TYPE=Release`：发布模式，开了优化，性能比 Debug 好得多；
 - `CMAKE_INSTALL_PREFIX=/usr/local`：安装位置，头文件进 `/usr/local/include`，库进 `/usr/local/lib`；
-- `OPENCV_EXTRA_MODULES_PATH`：指向 contrib 的 `modules` 目录，这样扩展模块才会一起编进来；这里用相对路径 `../../opencv_contrib/modules`——当前在 `~/opencv/build`，往上两级回到 `~`，无论仓库放在哪个位置都不用改。
-
-`BUILD_EXAMPLES=OFF` 关掉官方示例的编译，能明显缩短编译时间。
+- `OPENCV_EXTRA_MODULES_PATH`：指向 contrib 的 `modules` 目录，这样扩展模块才会一起编进来；这里用相对路径 `../../opencv_contrib/modules`——当前在 `~/opencv/build`，往上两级回到 `~`，无论仓库放在哪个位置都不用改；
+- `BUILD_EXAMPLES=OFF`：关掉官方示例的编译，能明显缩短编译时间；
+- `PYTHON3_NUMPY_INCLUDE_DIRS`：指定 NumPy 的头文件目录。Ubuntu 24.04 的 `python3-numpy` 未提供 OpenCV 4.8.0 自动探测时使用的 `numpy.distutils`，不指定该目录会跳过 Python 绑定；只使用 C++ 时可以省略这个参数。
 
 配置完看一眼输出末尾的版本号和模块列表，确认版本是 `4.8.0`、contrib 模块已被识别：
 
 <pre style="margin:0;background:#282A36;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:Consolas,monospace;line-height:1.7;overflow-x:auto;"><span style="color:#0087FF">┌─[</span><span style="color:#D7D787">2026-12-09 10:26:05.586</span><span style="color:#0087FF">]─[</span><span style="color:#D787FF">root</span><span style="color:#69FF94">@</span><span style="color:#D787FF">da265d086262</span><span style="color:#0087FF">]</span> <span style="color:#69FF94">✓</span>
 <span style="color:#0087FF">└─[</span><span style="color:#F8F8F2">~/opencv/build</span><span style="color:#0087FF">]</span>
-<span style="color:#D787FF">#</span> <span style="color:#F8F8F2">cmake -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/usr/local -D OPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules -D BUILD_EXAMPLES=OFF ..</span>
+<span style="color:#D787FF">#</span> <span style="color:#F8F8F2">cmake -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/usr/local -D OPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules -D BUILD_EXAMPLES=OFF -D PYTHON3_NUMPY_INCLUDE_DIRS=/usr/lib/python3/dist-packages/numpy/core/include ..</span>
 <span style="color:#5C6370">……（前面几屏的检测过程输出略）……</span>
 <span style="color:#F8F8F2">--</span>
 <span style="color:#F8F8F2">-- General configuration for OpenCV </span><span style="color:#69FF94">4.8.0</span><span style="color:#F8F8F2"> =====================================</span>
