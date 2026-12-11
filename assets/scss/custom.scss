@@ -716,14 +716,14 @@ footer .footer-legal::after {
 }
 
 // ===== jyywiki 版式（行距 / 段距 / 标题距 / 段首缩进）=====
-// 基准与 jyywiki.cn 讲义版式对齐（2026-12-10 浏览器实测，其基准 16px 与本站一致）：
-// 正文行距 1.625（26px/16px）；段距 p 上下 4px（总 8px）；
-// 章节标题上方 28px（jyywiki 用 h2 padding-top 24px + 前段 margin 4px，此处
-// 以 margin-block-start 1.75rem 折叠出同值）、下方 12px（其 h2 padding-bottom
-// 8px + 后段 margin 4px，此处 margin-block-end 0.75rem 折叠出同值）；
-// 段首缩进 2em，仅导语（first-of-type）不缩
+// 基准源自 jyywiki.cn 讲义版式（2026-12-10 浏览器实测）；2026-12-11 行距经
+// 用户定策放宽为 1.9（正文与摘要统一，jyywiki 原为 1.625），段距与标题距
+// 保持原折叠值；段首缩进 2em，导语与正文一致
+// 2026-12-11 用户定策：正文与摘要统一 17px。字号只设在 .content 上——
+// 改 global_font_size 会放大 rem 全局基准，全站 rem 尺寸连带缩放，不可用
 .single .content {
-  line-height: 1.625; // 无单位值，列表等子孙自然继承同一行距律
+  font-size: 17px;
+  line-height: 1.9; // 无单位值，列表等子孙自然继承同一行距律
 }
 
 .single .content p {
@@ -739,10 +739,6 @@ footer .footer-legal::after {
   }
 }
 
-.single .content > p:first-of-type {
-  text-indent: 0; // 导语是提要块，不参与段首缩进
-}
-
 .single .content .heading-element {
   margin-block: 1.75rem 0.75rem;
 }
@@ -750,16 +746,32 @@ footer .footer-legal::after {
 // ===== 导语（standfirst / deck）=====
 // 「<!--more-->」前的摘要段是文章的提要，印刷品惯例须与正文视觉分离
 // （standfirst：distinct from running text）。方案：杂志 deck 式——不加任何线
-// （提要栏 hairline 方案被否「分割线好丑」），不加首字下沉（被否「太丑」），
-// 区分只交给排版维度：字号比正文大一档、行距放宽、与正文深间隔；
-// 墨色用正文字色（次级墨被否「太浅」，墨量交给字号与行距去稀释，不再降色阶）。
+// （提要栏 hairline 方案被否「分割线好丑」），区分只交给底部深间隔；
+// 字号与行距曾按 deck 放大一档（1.1em / 1.9），2026-12-11 用户定策与正文
+// 统一（17px / 1.9，段首缩进同步统一），deck 区分只剩深间隔。
 // 选择器依赖「摘要纪律」（AGENTS.md：每篇 <!--more--> 前必有一句话摘要段），
 // 即 .content 的第一个段落恒为导语；普通正文段落不命中
 .single .content > p:first-of-type {
   margin-block: 0 1.75rem; // 底部深间隔：deck 惯例，导语与正文的间距大于段间距
-  font-size: 1.1em;
-  line-height: 1.9;
+
+  // 摘要末尾紧跟效果演示块（raw shortcode 的 .fi-raw）时，深间隔会让
+  // 「效果如下：」与演示块断开；间距收敛到段距，与行距律保持同一节奏，
+  // 演示块读作摘要的「下一行」。摘要→正文的 deck 深间隔不受影响
+  &:has(+ .fi-raw) {
+    margin-block-end: 0.25rem;
+  }
+}
+
+// 首页摘要卡片的摘要文字与文章页同色：主题把 .home.posts .summary .content
+// 设为次级墨（b/strong 另有覆盖），与「摘要与正文同版式」定策冲突，
+// 统一回正文字色——选择器加 .home.posts 前缀压过主题 (0,4,0) 特异性
+.home.posts .single.summary .content {
   color: fi-var(global-font-color);
+
+  b,
+  strong {
+    color: fi-var(global-font-color);
+  }
 }
 
 // 孤行孤字控制（clreq 7.1.2）：段落首/末行不得单独落在页/栏边缘

@@ -8,7 +8,19 @@ tags:
   - 美化
 ---
 
-不借助 oh-my-posh 之类的主题工具，一段写在 PowerShell profile 里的自定义 prompt 函数，就能实现带时间戳与命令成败标记的双行彩色提示符。
+PowerShell 默认的提示符非常简陋，时间戳、用户名和当前目录等信息一概没有。
+想要实现更好看的提示符样式，可以借助 oh-my-posh 等主题工具，但它们毕竟是第三方工具，会引入额外的依赖。
+本文介绍如何通过 PowerShell 的原生机制，低成本实现自定义提示符样式，效果如下：
+{{< raw >}}
+<div style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:14px 18px;font-family:Consolas,'Courier New',monospace;font-size:0.92rem;line-height:1.8;overflow-x:auto;">
+  <div style="white-space:nowrap;"><span style="color:#0087FF">┌─[</span><span style="color:#FFD75F">2026-12-09 09:48:54.894</span><span style="color:#0087FF">]─[</span><span style="color:#D787FF">yzn</span><span style="color:#5FFF87">@</span><span style="color:#D787FF">DESKTOP-HQOPQI7</span><span style="color:#0087FF">]</span> <span style="color:#5CFF94">✓</span></div>
+  <div style="white-space:nowrap;"><span style="color:#0087FF">└─[</span><span style="color:#FFFFFF">~/project/Blog</span><span style="color:#0087FF">]</span></div>
+  <div style="white-space:nowrap;"><span style="color:#D787FF">$</span></div>
+</div>
+{{< /raw >}}
+
+
+
 
 <!--more-->
 
