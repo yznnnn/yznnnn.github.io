@@ -1,7 +1,7 @@
 ---
 title: Ubuntu 24.04 源码编译安装 OpenCV 4.8.0
 date: 2026-12-09T10:28:00+08:00
-draft: true
+draft: false
 tags:
   - Ubuntu 24.04
   - OpenCV
