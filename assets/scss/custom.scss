@@ -99,6 +99,33 @@
   content: counter(h2) " ";
 }
 
+// 子级标题编号重置：主题用「h2 上 counter-reset h3」的标准兄弟作用域模式，但新版
+// Chromium 在祖先（.content）已实例化同名计数器时忽略兄弟作用域（counter-test.html
+// 最小复现实测：reset 变体全局累加 2.3/2.4，无祖先变体正常，counter-set 变体正确），
+// 正文编号于是跨章节累加（如 3.10）；TOC 用独立 toc-counter 不受影响。改用 counter-set
+// 直接把祖先计数器对象归零，不依赖兄弟作用域，两种引擎模型下结果一致；
+// 必须同时用 counter-reset: none 压掉主题的 reset——reset 与 counter-set 同元素共存时
+// counter-set 会命中 reset 新建的「没人读」实例，归零失效（counter-test2.html 变体 F 实测）
+.single .content > h2.heading-element {
+  counter-reset: none;
+  counter-set: h3 0 h4 0 h5 0 h6 0;
+}
+
+.single .content > h3.heading-element {
+  counter-reset: none;
+  counter-set: h4 0 h5 0 h6 0;
+}
+
+.single .content > h4.heading-element {
+  counter-reset: none;
+  counter-set: h5 0 h6 0;
+}
+
+.single .content > h5.heading-element {
+  counter-reset: none;
+  counter-set: h6 0;
+}
+
 // 目录（TOC）编号与正文保持一致：一级不带末尾点，深层各级带点
 .toc .toc-content ol > li::before {
   content: counters(toc-counter, ".") " ";
