@@ -757,6 +757,13 @@ footer .footer-legal::after {
   margin-block: 0.25rem;
 }
 
+// 正文里的带色终端演示是原生 <pre>，标签自带内联 style="margin:0"，
+// 内联样式压过普通规则（主题的 .single pre + pre 因此一直没生效），
+// 相邻两个演示块会贴在一起——必须 !important 才能补上段距
+.single .content > pre + pre {
+  margin-block-start: 1rem !important;
+}
+
 .single .content > p {
   text-indent: 2em;
 
