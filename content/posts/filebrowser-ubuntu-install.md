@@ -23,8 +23,6 @@ tags:
 
 ## 安装
 
-### 下载与安装
-
 File Browser 官方在 GitHub Release 提供各平台的单文件二进制，tar 包里只有一个可执行文件，没有运行时依赖。按 CPU 架构选 `linux-amd64` / `linux-arm64`：
 
 ```bash
