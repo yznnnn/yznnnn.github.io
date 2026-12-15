@@ -748,6 +748,14 @@ footer .footer-legal::after {
   text-align: justify;
 }
 
+// 行内外链图标：主题 external_icon 会给所有外链追加 16px 图标 + 4px ms-1
+// 边距，嵌进正文行内形成 ~20px 空洞，远大于 text-autospace 的 ~⅛em 中西文
+// 自然间隙（2026-12-15 浏览器实测），两端对齐进一步拉宽；蓝链样式本身已
+// 表达外链语义，正文内容里一律隐藏（菜单、页脚等 .content 之外不受影响）
+.single .content a .fa-external-link-alt {
+  display: none;
+}
+
 // ===== jyywiki 版式（行距 / 段距 / 标题距 / 段首缩进）=====
 // 基准源自 jyywiki.cn 讲义版式（2026-12-10 浏览器实测）；2026-12-11 行距经
 // 用户定策放宽为 1.9（正文与摘要统一，jyywiki 原为 1.625），段距与标题距
