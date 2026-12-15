@@ -74,6 +74,12 @@
       border: none;
     }
 
+    // 表头对齐跟随列值：浏览器 UA 默认 th 居中、td 左对齐，列名与列值错位；
+    // Markdown 分隔行写了 :---: 的表由 Hugo 内联 style 接管，不受此规则影响
+    th {
+      text-align: start;
+    }
+
     // 表头下线：细线，比外框线浅一档
     thead th {
       border-block-end: 1px solid color-mix(in srgb, fi-var(global-font-color) 25%, transparent);
