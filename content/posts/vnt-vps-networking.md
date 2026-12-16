@@ -1,7 +1,7 @@
 ---
 title: 基于 VNT 搭建虚拟局域网
 date: 2026-12-15T11:36:28+08:00
-draft: true
+draft: false
 capitalize_titles: false
 tags:
   - 异地组网
