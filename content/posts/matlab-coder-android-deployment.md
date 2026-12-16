@@ -26,6 +26,12 @@ MATLAB Coder 走的是另一条路：把 MATLAB 语言子集翻译成可移植�
 MATLAB 函数 → MATLAB Coder 生成 C++ 源码 → NDK/CMake 交叉编译 → JNI 桥接 → Kotlin 调用
 ```
 
+为什么不直接人工把算法翻译成 Kotlin 或 C++？有了大模型之后，让 Agent 翻译一遍也不难，但翻译只是一次性的，真正的成本在持续迭代：算法改一次，多份实现就得同步一次，还要重新验证数值一致。**MATLAB Coder 把这件事从「反复翻译」变成了「自动构建」**——MATLAB 源码是算法逻辑的唯一事实来源，生成的 C++ 只是构建产物，算法更新后重新生成、编译、验证即可；同时还能直接复用 MATLAB 在数值计算上的长期积累，再由目标平台编译器做原生优化。
+
+这条路线也有明确的边界：需要 MATLAB 和 MATLAB Coder 的商业许可证；Coder 只支持 MATLAB 语言的一个子集，遇到不支持的函数或工具箱得改写入口函数或把计算部分拆出来；生成代码的可读性和调试体验不如手写代码；性能也不因「生成」而天然更快，JNI 数据拷贝和 JSON 序列化在高频实时场景下的开销需要单独评估。
+
+一个通用的分工原则是：成熟的确定性工具能可靠完成的转换交给工具，大模型用在 JNI 封装、构建配置、测试用例这些需要理解与适配的环节。
+
 本文实验环境：MATLAB R2023b（MATLAB Coder 23.2）、NDK 28.2.13676358、CMake 3.22.1，目标 ABI 为 `arm64-v8a`、最低 API 24。开始前需要本机有 MATLAB 和 MATLAB Coder 的许可证。
 
 ## MATLAB 侧：函数改写与代码生成
@@ -442,6 +448,8 @@ Java_com_example_dspdemo_NativeBridge_nativeDetectOutliers(JNIEnv* env, jobject,
 - 每个 JNI 方法都用 `try/catch`（含 `catch (...)`）包住，把 C++ 异常转成 `{"ok":false,"error":"..."}`，避免异常穿透 JNI 边界直接把 App 带崩；同时在入口校验参数、用 `sane()` 把非有限值转成 0，避免 NaN 序列化成 `null` 让 Kotlin 侧解析抛异常；
 - JNI 符号名严格按 `Java_<包名>_<类名>_<方法名>` 生成，包名里的点换成下划线。
 
+用 `sane()` 把非有限值统一转成 0 是为了让示例的 JSON 契约保持简单；严格来说，无效结果和真实的 0 语义不同，生产接口更适合把无效值标记成 `null` 或返回错误码，避免调用方把计算失败当成正常结果。
+
 ### Kotlin 调用
 
 Kotlin 侧声明同名 `external` 方法和加载库的入口：
@@ -513,6 +521,8 @@ val valArr = out.getJSONArray("val")
 示例 App 用和上节 MATLAB 脚本完全相同的输入数据调用这三个接口，真机运行效果如下，界面上的拟合参数、平滑示例值和异常点与 MATLAB 输出一致（按显示精度）：
 
 {{< image src="/images/matlab-coder-android/app-screen.png" width="320" alt="真机运行效果：拟合直线、滑动平均与异常点检测" caption="真机运行效果：三个算法均由 libnative-lib.so 的 JNI 接口计算" >}}
+
+这里的对照是同一组确定性输入的端到端人工核对，覆盖的是正常路径。如果算法进入频繁迭代，更省心的做法是把对照自动化：MATLAB 侧批量生成输入和参考输出，测试侧逐个比较绝对误差和相对误差，并补上空数组、单元素、NaN/Inf 等边界用例，每次重新生成代码后都跑一遍。
 
 ## 踩坑记录
 
